@@ -1,8 +1,8 @@
-# Build stage: pinned Go builder matching go.mod's toolchain (go1.26.x).
+# Build stage: pinned Go builder matching go.mod's toolchain (go 1.27.4).
 # The toolchain directive can auto-upgrade a base image, but the official
 # alpine images ship GOTOOLCHAIN=local, which refuses — so the base must
-# satisfy go.mod on its own. Pinned for CVE fixes (GO-2026-66xx series).
-FROM golang:1.26-alpine AS gobuild
+# satisfy go.mod on its own.
+FROM golang:1.27.4-alpine AS gobuild
 WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download
@@ -27,7 +27,8 @@ COPY --from=gobuild /aniraku-server /app/aniraku-server
 COPY start.sh /start.sh
 RUN chmod +x /start.sh && chown -R appuser /app
 USER appuser
+ENV ANIRAKU_SERVER_HOST=0.0.0.0
 EXPOSE 43211
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s \
-  CMD wget -qO- http://127.0.0.1:43211/api/v1/health >/dev/null || exit 1
+  CMD sh -c 'wget -qO- "http://127.0.0.1:${PORT:-43211}/api/v1/health" >/dev/null || exit 1'
 ENTRYPOINT ["/start.sh"]

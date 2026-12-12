@@ -2,9 +2,11 @@ package main
 
 import (
 	"context"
+	"net"
 	"net/http"
 	"os"
 	"os/signal"
+	"strconv"
 	"strings"
 	"syscall"
 	"time"
@@ -90,10 +92,7 @@ func main() {
 	router, rl := api.NewRouter(cfg, log)
 	defer rl.Stop()
 
-	addr := cfg.Server.Addr()
-	if addr == ":" {
-		addr = "127.0.0.1:43211"
-	}
+	addr := resolveServerAddr(cfg)
 
 	srv := &http.Server{
 		Addr:         addr,
@@ -143,6 +142,31 @@ func main() {
 	}
 
 	log.Info().Msg("server stopped")
+}
+
+// resolveServerAddr determines the listen address. Render's PORT env var
+// takes precedence over config.yaml and defaults, binding 0.0.0.0 when no
+// explicit ANIRAKU_SERVER_HOST is set. Local development falls back to 127.0.0.1:43211.
+func resolveServerAddr(cfg *config.Config) string {
+	host := strings.TrimSpace(cfg.Server.Host)
+	port := cfg.Server.Port
+	if port <= 0 {
+		port = 43211
+	}
+
+	if envPort := strings.TrimSpace(os.Getenv("PORT")); envPort != "" {
+		if p, err := strconv.Atoi(envPort); err == nil && p > 0 {
+			port = p
+			if strings.TrimSpace(os.Getenv("ANIRAKU_SERVER_HOST")) == "" {
+				host = "0.0.0.0"
+			}
+		}
+	}
+
+	if host == "" {
+		host = "127.0.0.1"
+	}
+	return net.JoinHostPort(host, strconv.Itoa(port))
 }
 
 // configPath extracts the --config flag without pulling in a flag package:

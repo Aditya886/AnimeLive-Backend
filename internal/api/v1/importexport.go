@@ -14,7 +14,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Aniraku/Aniraku-Backend/internal/auth"
+	"github.com/Aditya886/AnimeLive-Backend/internal/auth"
 )
 
 // Import / Export of library lists between Aniraku and the user's

@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Aniraku/Aniraku-Backend/internal/core"
+	"github.com/Aditya886/AnimeLive-Backend/internal/core"
 )
 
 // Regression: proxySources used to rewrite source URLs in place. Provider

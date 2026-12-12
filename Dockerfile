@@ -13,7 +13,7 @@ ARG COMMIT=dev
 ARG BUILDDATE=unknown
 RUN CGO_ENABLED=0 go build \
     -ldflags="-s -w -X main.Version=${VERSION} -X main.Commit=${COMMIT} -X main.BuildDate=${BUILDDATE}" \
-    -o /aniraku-server ./cmd/aniraku-server
+    -o /animelive-server ./cmd/animelive-server
 
 # Runtime stage: debian-slim for glibc: minimal, non-root; CA certs +
 # wget (healthcheck) join the static Go binary.
@@ -23,11 +23,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/* && useradd -m -u 65532 appuser
 WORKDIR /app
 
-COPY --from=gobuild /aniraku-server /app/aniraku-server
+COPY --from=gobuild /animelive-server /app/animelive-server
 COPY start.sh /start.sh
 RUN chmod +x /start.sh && chown -R appuser /app
 USER appuser
-ENV ANIRAKU_SERVER_HOST=0.0.0.0
+ENV ANIMELIVE_SERVER_HOST=0.0.0.0
 EXPOSE 43211
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s \
   CMD sh -c 'wget -qO- "http://127.0.0.1:${PORT:-43211}/api/v1/health" >/dev/null || exit 1'

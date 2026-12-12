@@ -2,7 +2,6 @@ package api
 
 import (
 	"net/http"
-	"os"
 	"strconv"
 	"strings"
 	"time"
@@ -11,16 +10,17 @@ import (
 	chimw "github.com/go-chi/chi/v5/middleware"
 	"github.com/rs/zerolog"
 
-	"github.com/Aniraku/Aniraku-Backend/internal/api/middleware"
-	"github.com/Aniraku/Aniraku-Backend/internal/api/v1"
-	"github.com/Aniraku/Aniraku-Backend/internal/auth"
-	"github.com/Aniraku/Aniraku-Backend/internal/config"
+	"github.com/Aditya886/AnimeLive-Backend/internal/api/middleware"
+	"github.com/Aditya886/AnimeLive-Backend/internal/api/v1"
+	"github.com/Aditya886/AnimeLive-Backend/internal/auth"
+	"github.com/Aditya886/AnimeLive-Backend/internal/config"
+	"github.com/Aditya886/AnimeLive-Backend/internal/core"
 )
 
-// envInt reads a numeric env override, falling back to def when unset or
-// malformed. Used for rate-limit tuning knobs.
-func envInt(key string, def int) int {
-	if v := os.Getenv(key); v != "" {
+// envInt reads a numeric ANIMELIVE_<suffix> (or legacy ANIRAKU_<suffix>) override,
+// falling back to def when unset or malformed. Used for rate-limit tuning knobs.
+func envInt(suffix string, def int) int {
+	if v := core.Env(suffix); v != "" {
 		if n, err := strconv.Atoi(v); err == nil && n > 0 {
 			return n
 		}
@@ -59,8 +59,8 @@ func NewRouter(cfg *config.Config, log zerolog.Logger) (*chi.Mux, *middleware.Ra
 	// prevents abuse that causes AniList 502s. Overridable via env for
 	// deployments with different traffic profiles.
 	rl := middleware.NewRateLimiter(
-		envInt("ANIRAKU_RATE_LIMIT", 30),
-		envInt("ANIRAKU_RATE_BURST", 60),
+		envInt("RATE_LIMIT", 30),
+		envInt("RATE_BURST", 60),
 		time.Second)
 
 	// The media proxy has NO per-IP request rate limiter by design

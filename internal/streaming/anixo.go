@@ -12,8 +12,8 @@ import (
 
 	"github.com/rs/zerolog"
 
-	"github.com/Aniraku/Aniraku-Backend/internal/core"
-	"github.com/Aniraku/Aniraku-Backend/internal/netguard"
+	"github.com/Aditya886/AnimeLive-Backend/internal/core"
+	"github.com/Aditya886/AnimeLive-Backend/internal/netguard"
 )
 
 // Anixo (anixo.online front, anixo.buzz player edge) resolves the site's own

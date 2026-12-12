@@ -8,6 +8,8 @@ import (
 	"strings"
 
 	"github.com/spf13/viper"
+
+	"github.com/Aditya886/AnimeLive-Backend/internal/core"
 )
 
 func loadEnv(path string) error {
@@ -144,8 +146,8 @@ func Load(configPath string) (*Config, error) {
 	v.SetDefault("scraping.flixcloud_base", "https://flixcloud.cc")
 	v.SetDefault("scraping.anizip_base", "https://api.ani.zip")
 
-	// Env overrides
-	v.SetEnvPrefix("ANIRAKU")
+	// Env overrides (ANIMELIVE_ prefix; legacy ANIRAKU_ supported via fallback below)
+	v.SetEnvPrefix("ANIMELIVE")
 	v.AutomaticEnv()
 
 	if configPath != "" {
@@ -155,17 +157,17 @@ func Load(configPath string) (*Config, error) {
 		}
 	}
 
-	// Override from env vars
-	if url := os.Getenv("ANIRAKU_SUPABASE_URL"); url != "" {
+	// Override from env vars (ANIMELIVE_* takes priority over legacy ANIRAKU_*)
+	if url := core.Env("SUPABASE_URL"); url != "" {
 		v.Set("supabase.url", url)
 	}
-	if key := os.Getenv("ANIRAKU_SUPABASE_ANON_KEY"); key != "" {
+	if key := core.Env("SUPABASE_ANON_KEY"); key != "" {
 		v.Set("supabase.anon_key", key)
 	}
-	if key := os.Getenv("ANIRAKU_SUPABASE_SERVICE_KEY"); key != "" {
+	if key := core.Env("SUPABASE_SERVICE_KEY"); key != "" {
 		v.Set("supabase.service_key", key)
 	}
-	if jwks := os.Getenv("ANIRAKU_SUPABASE_JWKS_URL"); jwks != "" {
+	if jwks := core.Env("SUPABASE_JWKS_URL"); jwks != "" {
 		v.Set("supabase.jwks_url", jwks)
 	}
 	// Render / cloud: bind all interfaces and honor PORT
@@ -173,67 +175,68 @@ func Load(configPath string) (*Config, error) {
 		if p, err := strconv.Atoi(port); err == nil {
 			v.Set("server.port", p)
 		}
+	} else if port := core.Env("SERVER_PORT"); port != "" {
+		if p, err := strconv.Atoi(port); err == nil {
+			v.Set("server.port", p)
+		}
 	}
-	if host := os.Getenv("ANIRAKU_SERVER_HOST"); host != "" {
+	if host := core.Env("SERVER_HOST"); host != "" {
 		v.Set("server.host", host)
 	} else if os.Getenv("PORT") != "" {
 		// Cloud platforms inject PORT, listen publicly
 		v.Set("server.host", "0.0.0.0")
 	}
-	if debug := os.Getenv("ANIRAKU_SERVER_DEBUG"); debug == "true" || debug == "1" {
+	if debug := core.Env("SERVER_DEBUG"); debug == "true" || debug == "1" {
 		v.Set("server.debug", true)
 	}
-	if pv := os.Getenv("ANIRAKU_ENABLE_PPROF"); pv == "true" || pv == "1" {
+	if pv := core.Env("ENABLE_PPROF"); pv == "true" || pv == "1" {
 		v.Set("server.enable_pprof", true)
 	}
 
 	// OAuth sync credentials (optional, feature disabled when absent)
-	if val := os.Getenv("ANIRAKU_MAL_CLIENT_ID"); val != "" {
+	if val := core.Env("MAL_CLIENT_ID"); val != "" {
 		v.Set("sync.mal_client_id", val)
 	}
-	if val := os.Getenv("ANIRAKU_MAL_CLIENT_SECRET"); val != "" {
+	if val := core.Env("MAL_CLIENT_SECRET"); val != "" {
 		v.Set("sync.mal_client_secret", val)
 	}
-	if val := os.Getenv("ANIRAKU_ANILIST_CLIENT_ID"); val != "" {
+	if val := core.Env("ANILIST_CLIENT_ID"); val != "" {
 		v.Set("sync.anilist_client_id", val)
 	}
-	if val := os.Getenv("ANIRAKU_ANILIST_CLIENT_SECRET"); val != "" {
+	if val := core.Env("ANILIST_CLIENT_SECRET"); val != "" {
 		v.Set("sync.anilist_client_secret", val)
 	}
-	if val := os.Getenv("ANIRAKU_OAUTH_REDIRECT_URL"); val != "" {
+	if val := core.Env("OAUTH_REDIRECT_URL"); val != "" {
 		v.Set("sync.oauth_redirect_url", val)
 	}
-	if val := os.Getenv("ANIRAKU_OAUTH_STATE_SECRET"); val != "" {
+	if val := core.Env("OAUTH_STATE_SECRET"); val != "" {
 		v.Set("sync.oauth_state_secret", val)
 	}
-	if val := os.Getenv("ANIRAKU_GRAPHQL_URL"); val != "" {
+	if val := core.Env("GRAPHQL_URL"); val != "" {
 		v.Set("supabase.graphql_url", val)
 	}
-	if val := os.Getenv("TMDB_READ_ACCESS_TOKEN"); val != "" {
+	if val := core.EnvOr("ANIMELIVE_TMDB_READ_ACCESS_TOKEN", "TMDB_READ_ACCESS_TOKEN", "ANIRAKU_TMDB_READ_ACCESS_TOKEN"); val != "" {
 		v.Set("tmdb.read_access_token", val)
 	}
-	if val := os.Getenv("ANIRAKU_TMDB_READ_ACCESS_TOKEN"); val != "" {
-		v.Set("tmdb.read_access_token", val)
-	}
-	if val := os.Getenv("ANIRAKU_TMDB_API_BASE"); val != "" {
+	if val := core.Env("TMDB_API_BASE"); val != "" {
 		v.Set("tmdb.api_base", val)
 	}
-	if val := os.Getenv("ANIRAKU_TMDB_IMAGE_BASE"); val != "" {
+	if val := core.Env("TMDB_IMAGE_BASE"); val != "" {
 		v.Set("tmdb.image_base", val)
 	}
-	if val := os.Getenv("ANIRAKU_ANIBRIDGE_API"); val != "" {
+	if val := core.Env("ANIBRIDGE_API"); val != "" {
 		v.Set("tmdb.anibridge_api", val)
 	}
-	if val := os.Getenv("ANIRAKU_ANIMEX_BASE"); val != "" {
+	if val := core.Env("ANIMEX_BASE"); val != "" {
 		v.Set("scraping.animex_base", val)
 	}
-	if val := os.Getenv("ANIRAKU_ANIMEX_PLYR_API"); val != "" {
+	if val := core.Env("ANIMEX_PLYR_API"); val != "" {
 		v.Set("scraping.animex_plyr_api", val)
 	}
-	if val := os.Getenv("ANIRAKU_FLIXCLOUD_BASE"); val != "" {
+	if val := core.Env("FLIXCLOUD_BASE"); val != "" {
 		v.Set("scraping.flixcloud_base", val)
 	}
-	if val := os.Getenv("ANIRAKU_ANIZIP_BASE"); val != "" {
+	if val := core.Env("ANIZIP_BASE"); val != "" {
 		v.Set("scraping.anizip_base", val)
 	}
 

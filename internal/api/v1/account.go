@@ -12,9 +12,9 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
-	"github.com/Aniraku/Aniraku-Backend/internal/metadata/anilist"
+	"github.com/Aditya886/AnimeLive-Backend/internal/metadata/anilist"
 
-	"github.com/Aniraku/Aniraku-Backend/internal/auth"
+	"github.com/Aditya886/AnimeLive-Backend/internal/auth"
 )
 
 func (h *Handlers) SaveAnimeProgress(w http.ResponseWriter, r *http.Request) {

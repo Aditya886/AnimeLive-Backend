@@ -5,6 +5,8 @@ import (
 	"os"
 	"strings"
 	"sync"
+
+	"github.com/Aditya886/AnimeLive-Backend/internal/core"
 )
 
 // InternalToken gates the API on a shared secret injected SERVER-SIDE by the
@@ -39,7 +41,7 @@ type internalTokenGate struct {
 var internalGate internalTokenGate
 
 func (g *internalTokenGate) init() {
-	g.token = strings.TrimSpace(os.Getenv("ANIRAKU_INTERNAL_TOKEN"))
+	g.token = core.Env("INTERNAL_TOKEN")
 	// The Cloudflare Pages function presents the secret as
 	// x-aniraku-internal sourced from ITS OWN env var name
 	// (BACKEND_INTERNAL_TOKEN) — accept both spellings so the deployment
@@ -48,13 +50,16 @@ func (g *internalTokenGate) init() {
 	if g.token != "" {
 		g.tokens[g.token] = struct{}{}
 	}
+	if legacy := strings.TrimSpace(os.Getenv("ANIRAKU_INTERNAL_TOKEN")); legacy != "" {
+		g.tokens[legacy] = struct{}{}
+	}
 	if alt := strings.TrimSpace(os.Getenv("BACKEND_INTERNAL_TOKEN")); alt != "" {
 		g.tokens[alt] = struct{}{}
 	}
-	e := strings.ToLower(strings.TrimSpace(os.Getenv("ANIRAKU_INTERNAL_ENFORCE")))
+	e := strings.ToLower(core.Env("INTERNAL_ENFORCE"))
 	g.enforce = len(g.tokens) > 0 && (e == "1" || e == "true")
-	g.uaPrefixes = splitList(os.Getenv("ANIRAKU_TRUSTED_UA_PREFIXES"))
-	g.origins = splitList(os.Getenv("ANIRAKU_TRUSTED_ORIGINS"))
+	g.uaPrefixes = splitList(core.Env("TRUSTED_UA_PREFIXES"))
+	g.origins = splitList(core.Env("TRUSTED_ORIGINS"))
 }
 
 func splitList(v string) []string {

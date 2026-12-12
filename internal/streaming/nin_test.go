@@ -11,7 +11,7 @@ import (
 
 	"github.com/rs/zerolog"
 
-	"github.com/Aniraku/Aniraku-Backend/internal/core"
+	"github.com/Aditya886/AnimeLive-Backend/internal/core"
 )
 
 // ninFixture serves Supaplay's API shapes (nested z-6, two-step

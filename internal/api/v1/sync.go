@@ -17,8 +17,8 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
-	"github.com/Aniraku/Aniraku-Backend/internal/auth"
-	"github.com/Aniraku/Aniraku-Backend/internal/config"
+	"github.com/Aditya886/AnimeLive-Backend/internal/auth"
+	"github.com/Aditya886/AnimeLive-Backend/internal/config"
 )
 
 // ────────────────────────────────────────────────────────────────

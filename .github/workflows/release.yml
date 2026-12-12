@@ -41,16 +41,16 @@ jobs:
           VERSION="${GITHUB_REF_NAME#v}"
           CGO_ENABLED=0 go build \
             -ldflags="-s -w -X main.Version=${VERSION} -X main.Commit=${GITHUB_SHA::8} -X main.BuildDate=$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
-            -o "aniraku-server-${GOOS}-${GOARCH}" ./cmd/aniraku-server
-          sha256sum "aniraku-server-${GOOS}-${GOARCH}" > "aniraku-server-${GOOS}-${GOARCH}.sha256"
+            -o "animelive-server-${GOOS}-${GOARCH}" ./cmd/animelive-server
+          sha256sum "animelive-server-${GOOS}-${GOARCH}" > "animelive-server-${GOOS}-${GOARCH}.sha256"
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: aniraku-server-${{ matrix.goos }}-${{ matrix.goarch }}
+          name: animelive-server-${{ matrix.goos }}-${{ matrix.goarch }}
           path: |
-            aniraku-server-${{ matrix.goos }}-${{ matrix.goarch }}
-            aniraku-server-${{ matrix.goos }}-${{ matrix.goarch }}.sha256
+            animelive-server-${{ matrix.goos }}-${{ matrix.goarch }}
+            animelive-server-${{ matrix.goos }}-${{ matrix.goarch }}.sha256
 
   build-image:
     runs-on: ubuntu-latest
@@ -100,4 +100,4 @@ jobs:
         with:
           generate_release_notes: true
           files: |
-            dist/aniraku-server-*
+            dist/animelive-server-*

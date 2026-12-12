@@ -3,7 +3,7 @@ package streaming
 import (
 	"testing"
 
-	"github.com/Aniraku/Aniraku-Backend/internal/core"
+	"github.com/Aditya886/AnimeLive-Backend/internal/core"
 )
 
 // The operator's playback priority is the primary sort key: AniPM, Kaa,

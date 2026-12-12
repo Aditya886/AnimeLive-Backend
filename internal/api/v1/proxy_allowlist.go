@@ -9,7 +9,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Aniraku/Aniraku-Backend/internal/netguard"
+	"github.com/Aditya886/AnimeLive-Backend/internal/core"
+	"github.com/Aditya886/AnimeLive-Backend/internal/netguard"
 )
 
 // defaultCDNSuffixes are media-CDN host suffixes the media proxy may fetch.
@@ -210,7 +211,7 @@ func proxyCDNSuffixes() []string {
 		for _, s := range defaultCDNSuffixes {
 			add(s)
 		}
-		for _, s := range strings.Split(os.Getenv("ANIRAKU_PROXY_CDN_ALLOWLIST"), ",") {
+		for _, s := range strings.Split(core.Env("PROXY_CDN_ALLOWLIST"), ",") {
 			add(s)
 		}
 	})
@@ -283,7 +284,7 @@ func dynamicEntryLive(host string) bool {
 // was silently volatile across every restart). Overridable for tests via
 // ANIRAKU_DYNAMIC_CDN_FILE.
 func dynamicCDNFilePath() string {
-	if p := strings.TrimSpace(os.Getenv("ANIRAKU_DYNAMIC_CDN_FILE")); p != "" {
+	if p := core.Env("DYNAMIC_CDN_FILE"); p != "" {
 		return p
 	}
 	return filepath.Join("data", "dynamic_cdn.json")

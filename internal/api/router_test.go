@@ -15,8 +15,8 @@ import (
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/rs/zerolog"
 
-	"github.com/Aniraku/Aniraku-Backend/internal/auth"
-	"github.com/Aniraku/Aniraku-Backend/internal/config"
+	"github.com/Aditya886/AnimeLive-Backend/internal/auth"
+	"github.com/Aditya886/AnimeLive-Backend/internal/config"
 )
 
 // testEnv wires a full router against a fake JWKS endpoint and a fake

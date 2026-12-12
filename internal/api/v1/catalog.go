@@ -11,8 +11,8 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
-	"github.com/Aniraku/Aniraku-Backend/internal/metadata/anilist"
-	"github.com/Aniraku/Aniraku-Backend/internal/tmdb"
+	"github.com/Aditya886/AnimeLive-Backend/internal/metadata/anilist"
+	"github.com/Aditya886/AnimeLive-Backend/internal/tmdb"
 )
 
 // ponytail: caps page to prevent AniList abuse from deep pagination

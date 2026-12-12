@@ -5,7 +5,7 @@ import (
 	"net"
 	"strings"
 
-	"github.com/Aniraku/Aniraku-Backend/internal/netguard"
+	"github.com/Aditya886/AnimeLive-Backend/internal/netguard"
 )
 
 // validateProxyTarget performs a cheap up-front hostname check so obviously

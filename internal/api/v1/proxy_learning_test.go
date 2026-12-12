@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Aniraku/Aniraku-Backend/internal/core"
+	"github.com/Aditya886/AnimeLive-Backend/internal/core"
 )
 
 // A playlist served from a trusted host vouches for the media hosts it names,

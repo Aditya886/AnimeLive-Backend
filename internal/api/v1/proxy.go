@@ -14,10 +14,10 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Aniraku/Aniraku-Backend/internal/api/middleware"
+	"github.com/Aditya886/AnimeLive-Backend/internal/api/middleware"
 
-	"github.com/Aniraku/Aniraku-Backend/internal/core"
-	"github.com/Aniraku/Aniraku-Backend/internal/streaming"
+	"github.com/Aditya886/AnimeLive-Backend/internal/core"
+	"github.com/Aditya886/AnimeLive-Backend/internal/streaming"
 )
 
 func (h *Handlers) Stream(w http.ResponseWriter, r *http.Request) {

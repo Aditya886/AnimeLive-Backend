@@ -1,4 +1,4 @@
-module github.com/Aniraku/Aniraku-Backend
+module github.com/Aditya886/AnimeLive-Backend
 
 go 1.27.4
 

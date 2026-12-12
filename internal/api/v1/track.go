@@ -14,7 +14,7 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
-	"github.com/Aniraku/Aniraku-Backend/internal/netguard"
+	"github.com/Aditya886/AnimeLive-Backend/internal/netguard"
 )
 
 // ani.pm exposes per-episode sub/dub availability on its (undocumented)

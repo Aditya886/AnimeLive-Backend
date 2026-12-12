@@ -3,7 +3,7 @@ package v1
 import (
 	"testing"
 
-	"github.com/Aniraku/Aniraku-Backend/internal/core"
+	"github.com/Aditya886/AnimeLive-Backend/internal/core"
 )
 
 func TestEpisodeIsFresh(t *testing.T) {

@@ -6,7 +6,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/Aniraku/Aniraku-Backend/internal/api/middleware"
+	"github.com/Aditya886/AnimeLive-Backend/internal/api/middleware"
 )
 
 // AniList-path counters for the /api/v1/metrics snapshot (admin only).

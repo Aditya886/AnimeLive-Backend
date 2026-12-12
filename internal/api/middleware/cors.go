@@ -2,8 +2,9 @@ package middleware
 
 import (
 	"net/http"
-	"os"
 	"strings"
+
+	"github.com/Aditya886/AnimeLive-Backend/internal/core"
 )
 
 func allowedOrigins() map[string]bool {
@@ -17,6 +18,8 @@ func allowedOrigins() map[string]bool {
 		"http://localhost:5173":  true,
 		// Miruro legacy dev port (kept for compat).
 		"http://127.0.0.1:5173":     true,
+		"https://animlive.cc":       true,
+		"https://www.animlive.cc":   true,
 		"https://aniraku.tech":      true,
 		"https://www.aniraku.tech":  true,
 		"https://test.aniraku.tech": true,
@@ -29,7 +32,7 @@ func allowedOrigins() map[string]bool {
 	}
 
 	// Comma-separated extra origins for production
-	if extra := os.Getenv("ANIRAKU_CORS_ORIGINS"); extra != "" {
+	if extra := core.Env("CORS_ORIGINS"); extra != "" {
 		for _, o := range strings.Split(extra, ",") {
 			o = strings.TrimSpace(o)
 			if o != "" {

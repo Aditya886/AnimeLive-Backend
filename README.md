@@ -1,8 +1,8 @@
 <div align="center">
 
-# Aniraku Backend
+# AnimeLive Backend
 
-Go service layer for the Aniraku web and Android clients.
+Go service layer for the AnimeLive web client (`https://animlive.cc`), derived from the MIT-licensed [Aniraku-Backend](https://github.com/Aniraku/Aniraku-Backend).
 
 <a href="https://github.com/Aniraku/Aniraku">Client</a>
 &nbsp; · &nbsp;
@@ -88,7 +88,7 @@ All versioned routes live under `/api/v1`. The legacy `/ani/v1/epsrc` route is k
 
 | Responsibility | Location |
 |:--|:--|
-| Server entrypoint | `cmd/aniraku-server/` |
+| Server entrypoint | `cmd/animelive-server/` |
 | HTTP routing | `internal/api/` |
 | API handlers | `internal/api/v1/` |
 | Media proxy | `internal/api/v1/proxy.go` (`Stream`, `GetServers`, `Proxy`, HLS rewrite, allowlist glue) |
@@ -132,16 +132,16 @@ go mod download
 
 # configure
 cp .env.example .env
-# edit .env: set ANIRAKU_SUPABASE_* and TMDB_READ_ACCESS_TOKEN
+# edit .env: set ANIMELIVE_SUPABASE_* and TMDB_READ_ACCESS_TOKEN
 
-go run ./cmd/aniraku-server/ --config config.yaml
+go run ./cmd/animelive-server/ --config config.yaml
 ```
 
 To build the container:
 
 ```bash
-docker build -t aniraku-backend .
-docker run --rm -p 43211:43211 --env-file .env aniraku-backend
+docker build -t animelive-backend .
+docker run --rm -p 43211:43211 --env-file .env animelive-backend
 ```
 
 `render.yaml` and `Dockerfile` (multi-stage `golang:1.26-alpine` → `alpine:3.20`, non-root) describe deployment.

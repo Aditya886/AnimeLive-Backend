@@ -4,17 +4,18 @@ import (
 	"context"
 	"net"
 	"net/http"
-	"os"
 	"strconv"
 	"syscall"
 	"time"
+
+	"github.com/Aditya886/AnimeLive-Backend/internal/core"
 )
 
 // allowPrivateEgress opts the process out of private-address blocking. It
 // exists for local development against loopback sidecars and for tests; it
 // must never be set in production (it disables the SSRF boundary).
 func allowPrivateEgress() bool {
-	v := os.Getenv("ANIRAKU_ALLOW_PRIVATE_EGRESS")
+	v := core.Env("ALLOW_PRIVATE_EGRESS")
 	if v == "" {
 		return false
 	}

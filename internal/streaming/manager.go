@@ -14,8 +14,8 @@ import (
 
 	"github.com/rs/zerolog"
 
-	"github.com/Aniraku/Aniraku-Backend/internal/core"
-	"github.com/Aniraku/Aniraku-Backend/internal/netguard"
+	"github.com/Aditya886/AnimeLive-Backend/internal/core"
+	"github.com/Aditya886/AnimeLive-Backend/internal/netguard"
 )
 
 type contextKey string

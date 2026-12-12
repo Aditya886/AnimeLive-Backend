@@ -41,6 +41,7 @@ coverage/
 .worktrees/
 .venv/
 *.tmp
+/animelive-server
 /aniraku-server
 vipertls/
 .env

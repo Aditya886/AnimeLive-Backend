@@ -6,7 +6,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Aniraku/Aniraku-Backend/internal/core"
+	"github.com/Aditya886/AnimeLive-Backend/internal/core"
 )
 
 // stabilitySnapshotPath: the providers' last-good lists are snapshotted to

@@ -5,10 +5,11 @@ import (
 	"net"
 	"net/http"
 	"net/netip"
-	"os"
 	"strings"
 	"sync"
 	"syscall"
+
+	"github.com/Aditya886/AnimeLive-Backend/internal/core"
 )
 
 // Control is a net.Dialer.Control hook. It runs after DNS resolution,
@@ -49,7 +50,7 @@ func Control(_ /*network*/ string, address string, _ syscall.RawConn) error {
 // whenever ANIRAKU_PRIVATE_BRIDGE_HOSTS changes value, so it can be
 // adjusted across service restarts and tests can exercise both sides.
 func allowedBridge(address string) bool {
-	raw := os.Getenv("ANIRAKU_PRIVATE_BRIDGE_HOSTS")
+	raw := core.Env("PRIVATE_BRIDGE_HOSTS")
 	bridgeMu.Lock()
 	defer bridgeMu.Unlock()
 	if bridgeRaw != raw {

@@ -1,3 +1,3 @@
 #!/bin/sh
 set -e
-exec /app/aniraku-server "$@"
+exec /app/animelive-server "$@"

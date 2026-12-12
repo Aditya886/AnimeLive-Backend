@@ -16,10 +16,10 @@ import (
 	"github.com/rs/zerolog"
 	"golang.org/x/net/http2"
 
-	"github.com/Aniraku/Aniraku-Backend/internal/config"
-	"github.com/Aniraku/Aniraku-Backend/internal/metadata/mal"
-	"github.com/Aniraku/Aniraku-Backend/internal/netguard"
-	"github.com/Aniraku/Aniraku-Backend/internal/streaming"
+	"github.com/Aditya886/AnimeLive-Backend/internal/config"
+	"github.com/Aditya886/AnimeLive-Backend/internal/metadata/mal"
+	"github.com/Aditya886/AnimeLive-Backend/internal/netguard"
+	"github.com/Aditya886/AnimeLive-Backend/internal/streaming"
 )
 
 var (

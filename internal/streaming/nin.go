@@ -7,14 +7,13 @@ import (
 	"io"
 	"net/http"
 	"net/url"
-	"os"
 	"strings"
 	"time"
 
 	"github.com/rs/zerolog"
 
-	"github.com/Aniraku/Aniraku-Backend/internal/core"
-	"github.com/Aniraku/Aniraku-Backend/internal/netguard"
+	"github.com/Aditya886/AnimeLive-Backend/internal/core"
+	"github.com/Aditya886/AnimeLive-Backend/internal/netguard"
 )
 
 // ninServerName is the display slot for the Supaplay source.
@@ -61,7 +60,7 @@ type NiNProvider struct {
 }
 
 func NewNiNProvider(log zerolog.Logger) *NiNProvider {
-	base := strings.TrimRight(os.Getenv("ANIRAKU_SUPAPLAY_BASE"), "/")
+	base := strings.TrimRight(core.Env("SUPAPLAY_BASE"), "/")
 	if base == "" {
 		base = "https://supaplay.fun"
 	}

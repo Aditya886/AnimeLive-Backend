@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Aniraku/Aniraku-Backend/internal/netguard"
+	"github.com/Aditya886/AnimeLive-Backend/internal/netguard"
 )
 
 func TestIsPublicIP(t *testing.T) {

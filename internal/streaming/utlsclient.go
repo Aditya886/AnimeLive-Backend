@@ -11,7 +11,7 @@ import (
 	utls "github.com/refraction-networking/utls"
 	"golang.org/x/net/http2"
 
-	"github.com/Aniraku/Aniraku-Backend/internal/netguard"
+	"github.com/Aditya886/AnimeLive-Backend/internal/netguard"
 )
 
 // helloRotation spreads our connections across real-browser ClientHellos:

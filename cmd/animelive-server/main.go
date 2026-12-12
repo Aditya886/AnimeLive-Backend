@@ -13,9 +13,10 @@ import (
 
 	"github.com/rs/zerolog"
 
-	"github.com/Aniraku/Aniraku-Backend/internal/api"
-	"github.com/Aniraku/Aniraku-Backend/internal/api/v1"
-	"github.com/Aniraku/Aniraku-Backend/internal/config"
+	"github.com/Aditya886/AnimeLive-Backend/internal/api"
+	"github.com/Aditya886/AnimeLive-Backend/internal/api/v1"
+	"github.com/Aditya886/AnimeLive-Backend/internal/config"
+	"github.com/Aditya886/AnimeLive-Backend/internal/core"
 )
 
 var (
@@ -109,7 +110,7 @@ func main() {
 			Str("commit", Commit).
 			Str("build_date", BuildDate).
 			Str("log_level", zerolog.GlobalLevel().String()).
-			Msg("Aniraku server starting")
+			Msg("AnimeLive server starting")
 
 		// Start dynamic CDN allowlist cleanup (runs every hour)
 		go func() {
@@ -146,7 +147,8 @@ func main() {
 
 // resolveServerAddr determines the listen address. Render's PORT env var
 // takes precedence over config.yaml and defaults, binding 0.0.0.0 when no
-// explicit ANIRAKU_SERVER_HOST is set. Local development falls back to 127.0.0.1:43211.
+// explicit ANIMELIVE_SERVER_HOST (or legacy ANIRAKU_SERVER_HOST) is set.
+// Local development falls back to 127.0.0.1:43211.
 func resolveServerAddr(cfg *config.Config) string {
 	host := strings.TrimSpace(cfg.Server.Host)
 	port := cfg.Server.Port
@@ -157,7 +159,7 @@ func resolveServerAddr(cfg *config.Config) string {
 	if envPort := strings.TrimSpace(os.Getenv("PORT")); envPort != "" {
 		if p, err := strconv.Atoi(envPort); err == nil && p > 0 {
 			port = p
-			if strings.TrimSpace(os.Getenv("ANIRAKU_SERVER_HOST")) == "" {
+			if core.Env("SERVER_HOST") == "" {
 				host = "0.0.0.0"
 			}
 		}

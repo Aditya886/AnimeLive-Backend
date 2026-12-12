@@ -5,17 +5,29 @@ import (
 	"strings"
 )
 
+// Env reads ANIMELIVE_<suffix> first, falling back to ANIRAKU_<suffix> for
+// backward compatibility.
+func Env(suffix string) string {
+	return EnvOr("ANIMELIVE_"+suffix, "ANIRAKU_"+suffix)
+}
+
+// EnvOr returns the first non-empty trimmed environment variable among keys.
+func EnvOr(keys ...string) string {
+	for _, k := range keys {
+		if v := strings.TrimSpace(os.Getenv(k)); v != "" {
+			return v
+		}
+	}
+	return ""
+}
+
 // AnilistGraphQLEndpoint returns the AniList bridge every provider resolves
 // against. Default is the public mirror (graphql.aniraku.tech); a VPS that
 // self-hosts the mirror next to the backend overrides it via
-// ANIRAKU_GRAPHQL_URL=http://127.0.0.1:4401, the .env route turns every
-// internal AniList call (hentai gate, MAL-id lookup, provider title/search
-// bridges, the API client) into a same-host hop: no external latency, no
-// Vercel usage, and the public mirror keeps serving everyone else.
-// Plain http is accepted deliberately: the override is only meaningful for
-// a same-host localhost hop, where TLS would be ceremony.
+// ANIMELIVE_GRAPHQL_URL (or ANIRAKU_GRAPHQL_URL), turning every internal AniList
+// call into a same-host hop.
 func AnilistGraphQLEndpoint() string {
-	if u := strings.TrimSpace(os.Getenv("ANIRAKU_GRAPHQL_URL")); u != "" {
+	if u := Env("GRAPHQL_URL"); u != "" {
 		return strings.TrimRight(u, "/")
 	}
 	return "https://graphql.aniraku.tech"

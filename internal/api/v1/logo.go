@@ -7,8 +7,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Aniraku/Aniraku-Backend/internal/metadata/anilist"
-	"github.com/Aniraku/Aniraku-Backend/internal/tmdb"
+	"github.com/Aditya886/AnimeLive-Backend/internal/metadata/anilist"
+	"github.com/Aditya886/AnimeLive-Backend/internal/tmdb"
 	"github.com/go-chi/chi/v5"
 )
 

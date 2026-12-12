@@ -103,3 +103,27 @@ func TestLoadDotEnvParsing(t *testing.T) {
 		t.Errorf("dotenv value = %q, want %q", got, "hello world")
 	}
 }
+
+func TestLoadEnvPrefixPriorityAndFallback(t *testing.T) {
+	// Legacy ANIRAKU_ works as fallback when ANIMELIVE_ is unset.
+	t.Setenv("ANIMELIVE_SUPABASE_URL", "")
+	t.Setenv("ANIRAKU_SUPABASE_URL", "https://legacy.supabase.co")
+
+	cfg, err := Load("")
+	if err != nil {
+		t.Fatalf("Load: %v", err)
+	}
+	if cfg.Supabase.URL != "https://legacy.supabase.co" {
+		t.Errorf("supabase.url = %q, want legacy fallback", cfg.Supabase.URL)
+	}
+
+	// ANIMELIVE_ takes priority over ANIRAKU_.
+	t.Setenv("ANIMELIVE_SUPABASE_URL", "https://animelive.supabase.co")
+	cfg, err = Load("")
+	if err != nil {
+		t.Fatalf("Load: %v", err)
+	}
+	if cfg.Supabase.URL != "https://animelive.supabase.co" {
+		t.Errorf("supabase.url = %q, want ANIMELIVE_ to take priority", cfg.Supabase.URL)
+	}
+}

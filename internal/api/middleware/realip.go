@@ -3,15 +3,16 @@ package middleware
 import (
 	"net"
 	"net/http"
-	"os"
 	"strings"
+
+	"github.com/Aditya886/AnimeLive-Backend/internal/core"
 )
 
-// trustedProxyCIDRs parses the ANIRAKU_TRUSTED_PROXY_CIDRS env var
-// (comma-separated CIDRs) into a reusable list. Empty when unset.
+// trustedProxyCIDRs parses ANIMELIVE_TRUSTED_PROXY_CIDRS (or legacy
+// ANIRAKU_TRUSTED_PROXY_CIDRS) into a reusable list. Empty when unset.
 func trustedProxyCIDRs() []*net.IPNet {
 	var out []*net.IPNet
-	for _, c := range strings.Split(os.Getenv("ANIRAKU_TRUSTED_PROXY_CIDRS"), ",") {
+	for _, c := range strings.Split(core.Env("TRUSTED_PROXY_CIDRS"), ",") {
 		c = strings.TrimSpace(c)
 		if c == "" {
 			continue

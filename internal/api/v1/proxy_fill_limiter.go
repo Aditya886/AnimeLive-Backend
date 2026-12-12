@@ -3,10 +3,11 @@ package v1
 import (
 	"context"
 	"io"
-	"os"
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/Aditya886/AnimeLive-Backend/internal/core"
 )
 
 // Origin fill limiter (memory hardening after the OOM wedges).
@@ -54,7 +55,7 @@ type fillLimiter struct {
 var proxyFills = newFillLimiter()
 
 func newFillLimiter() *fillLimiter {
-	if n := parseFillCap(os.Getenv(limiterEnv)); n > 0 {
+	if n := parseFillCap(core.Env("PROXY_MAX_STREAMS")); n > 0 {
 		return &fillLimiter{slots: make(chan struct{}, n)}
 	}
 	return &fillLimiter{} // 0 = unlimited: pre-limiter behavior

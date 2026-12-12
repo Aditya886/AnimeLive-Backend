@@ -13,7 +13,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Aniraku/Aniraku-Backend/internal/streaming"
+	"github.com/Aditya886/AnimeLive-Backend/internal/streaming"
 )
 
 // Opaque proxy links: the backend replaces raw provider URLs (and their

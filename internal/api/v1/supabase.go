@@ -9,7 +9,7 @@ import (
 	"net/http"
 	"net/url"
 
-	"github.com/Aniraku/Aniraku-Backend/internal/auth"
+	"github.com/Aditya886/AnimeLive-Backend/internal/auth"
 )
 
 // supabaseRequest issues a PostgREST call against Supabase using the caller's

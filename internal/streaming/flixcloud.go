@@ -13,7 +13,6 @@ import (
 	"io"
 	"net/http"
 	"net/url"
-	"os"
 	"regexp"
 	"strconv"
 	"strings"
@@ -23,8 +22,8 @@ import (
 	"github.com/rs/zerolog"
 	"golang.org/x/crypto/pbkdf2"
 
-	"github.com/Aniraku/Aniraku-Backend/internal/core"
-	"github.com/Aniraku/Aniraku-Backend/internal/netguard"
+	"github.com/Aditya886/AnimeLive-Backend/internal/core"
+	"github.com/Aditya886/AnimeLive-Backend/internal/netguard"
 )
 
 // FlixCloudProvider resolves the Reanime server list to DIRECT HLS streams.
@@ -86,11 +85,11 @@ type flixcloudResolve struct {
 }
 
 func NewFlixCloudProvider(log zerolog.Logger) *FlixCloudProvider {
-	reanimeBase := strings.TrimRight(os.Getenv("ANIRAKU_REANIME_BASE"), "/")
+	reanimeBase := strings.TrimRight(core.Env("REANIME_BASE"), "/")
 	if reanimeBase == "" {
 		reanimeBase = "https://reanime.to"
 	}
-	flixBase := strings.TrimRight(os.Getenv("ANIRAKU_FLIXCLOUD_BASE"), "/")
+	flixBase := strings.TrimRight(core.Env("FLIXCLOUD_BASE"), "/")
 	if flixBase == "" {
 		flixBase = "https://flixcloud.cc"
 	}

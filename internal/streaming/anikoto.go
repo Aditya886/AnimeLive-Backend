@@ -11,7 +11,6 @@ import (
 	"net/http"
 	"net/http/cookiejar"
 	"net/url"
-	"os"
 	"regexp"
 	"strconv"
 	"strings"
@@ -21,9 +20,9 @@ import (
 
 	"github.com/rs/zerolog"
 
-	"github.com/Aniraku/Aniraku-Backend/internal/core"
-	"github.com/Aniraku/Aniraku-Backend/internal/netguard"
-	"github.com/Aniraku/Aniraku-Backend/internal/tmdb"
+	"github.com/Aditya886/AnimeLive-Backend/internal/core"
+	"github.com/Aditya886/AnimeLive-Backend/internal/netguard"
+	"github.com/Aditya886/AnimeLive-Backend/internal/tmdb"
 )
 
 const (
@@ -575,7 +574,7 @@ func resolveMegaPlayEmbed(ctx context.Context, client *http.Client, embedURL str
 var megaplayWorkerBase = megaplayWorkerBaseFromEnv()
 
 func megaplayWorkerBaseFromEnv() string {
-	if v := os.Getenv("ANIRAKU_MEGAPLAY_WORKER"); v != "" {
+	if v := core.Env("MEGAPLAY_WORKER"); v != "" {
 		return strings.TrimRight(v, "/")
 	}
 	return "https://cors-proxy.brentkennetha.workers.dev"

@@ -684,7 +684,7 @@ func (p *AniPMProvider) resolveFinalSource(ctx context.Context, rawURL, referer,
 	if err != nil || len(body) == 0 || len(body) > vodCacheMaxBody {
 		return "", false
 	}
-	if typ == "hls" && !strings.Contains(string(body), "#EXTM3U") {
+	if typ == "hls" && (!strings.Contains(string(body), "#EXTM3U") || IsNoticePlaylist(string(body))) {
 		return "", false
 	}
 	if typ == "mp4" && !segmentBytesPlayable(body) {
@@ -693,6 +693,10 @@ func (p *AniPMProvider) resolveFinalSource(ctx context.Context, rawURL, referer,
 	finalURL := rawURL
 	if resp.Request != nil && resp.Request.URL != nil {
 		finalURL = resp.Request.URL.String()
+	}
+	if IsNoticeURL(rawURL) || IsNoticeURL(finalURL) {
+		VODCacheDrop(finalURL)
+		return "", false
 	}
 	if typ == "hls" {
 		VODCacheSet(finalURL, body)

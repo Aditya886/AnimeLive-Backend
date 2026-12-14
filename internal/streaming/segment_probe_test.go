@@ -1,6 +1,12 @@
 package streaming
 
-import "testing"
+import (
+	"context"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
+	"testing"
+)
 
 func TestTsAudioLangs(t *testing.T) {
 	pat := tsPacket(0x0000, true, patSection(1, 0x0100))
@@ -63,4 +69,46 @@ func pmtSection(audioPID int, lang string) []byte {
 	s[1] = 0xB0 | byte((len(s)-3)>>8)
 	s[2] = byte(len(s) - 3)
 	return s
+}
+
+func TestIsNoticeURLAndPlaylist(t *testing.T) {
+	if !IsNoticeURL("https://embed.settlar.io/assets/copy-notice-6ed2a64a456f/s031.ts") {
+		t.Fatal("expected copy-notice segment URL to be flagged")
+	}
+	if IsNoticeURL("https://embed.settlar.io/assets/episode-01/s031.ts") {
+		t.Fatal("unexpected notice flag on normal segment URL")
+	}
+	playlist := "#EXTM3U\n#EXTINF:6.0,\nhttps://embed.settlar.io/assets/copy-notice-6ed2a64a456f/s031.ts\n"
+	if !IsNoticePlaylist(playlist) {
+		t.Fatal("expected copy-notice playlist to be flagged")
+	}
+}
+
+func TestProbePlaylistsLenientRejectsNoticePlaylistAndClearsCache(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/master.m3u8":
+			fmt.Fprint(w, "#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=800000\n/media.m3u8\n")
+		case "/media.m3u8":
+			fmt.Fprint(w, "#EXTM3U\n#EXTINF:6.0,\nhttps://embed.settlar.io/assets/copy-notice-6ed2a64a456f/s031.ts\n")
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer srv.Close()
+
+	masterURL := srv.URL + "/master.m3u8"
+	mediaURL := srv.URL + "/media.m3u8"
+	VODCacheSet(masterURL, []byte("#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=800000\n/media.m3u8\n"))
+	VODCacheSet(mediaURL, []byte("#EXTM3U\n#EXTINF:6.0,\nhttps://embed.settlar.io/assets/copy-notice-6ed2a64a456f/s031.ts\n"))
+
+	if probePlaylistsLenient(context.Background(), srv.Client(), masterURL, "", "") {
+		t.Fatal("expected probePlaylistsLenient to reject copy-notice playlist")
+	}
+	if _, ok := VODCacheGet(masterURL); ok {
+		t.Fatal("expected rejected master playlist to be evicted from VODCache")
+	}
+	if _, ok := VODCacheGet(mediaURL); ok {
+		t.Fatal("expected rejected media playlist to be evicted from VODCache")
+	}
 }

@@ -42,21 +42,45 @@ const iosSafariUA = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) Appl
 // and multi-variant probes stop re-dialing identical tokenized playlists.
 // The cache stores exact-URL, raw upstream bytes only (no origin to
 // poison), so a rotated token is a new key and refetches by design.
+// IsNoticeURL reports whether a URL points to a provider-generated warning/notice
+// asset (e.g. ani.pm / settlar.io "copy-notice-..." anti-leech video) rather
+// than actual episode media.
+func IsNoticeURL(rawURL string) bool {
+	lower := strings.ToLower(rawURL)
+	return strings.Contains(lower, "copy-notice")
+}
+
+// IsNoticePlaylist reports whether an HLS playlist body references a
+// provider-generated warning/notice asset instead of playable episode media.
+func IsNoticePlaylist(body string) bool {
+	return IsNoticeURL(body)
+}
+
 func probeSegmentsLenient(ctx context.Context, client *http.Client, masterURL, referer, ua string) bool {
+	if IsNoticeURL(masterURL) {
+		VODCacheDrop(masterURL)
+		return false
+	}
 	mhead, ok := fetchPlaylistCapped(ctx, client, masterURL, referer, ua, 65536, 6*time.Second)
-	if !ok || !strings.Contains(string(mhead), "#EXTM3U") {
+	if !ok || !strings.Contains(string(mhead), "#EXTM3U") || IsNoticePlaylist(string(mhead)) {
+		VODCacheDrop(masterURL)
 		return false
 	}
 	media := firstPlaylistURL(string(mhead), masterURL)
-	if media == "" {
+	if media == "" || IsNoticeURL(media) {
+		VODCacheDrop(masterURL)
 		return false
 	}
 	mbody, ok := fetchPlaylistCapped(ctx, client, media, referer, ua, 262144, 6*time.Second)
-	if !ok || !strings.Contains(string(mbody), "#EXTM3U") {
+	if !ok || !strings.Contains(string(mbody), "#EXTM3U") || IsNoticePlaylist(string(mbody)) {
+		VODCacheDrop(masterURL)
+		VODCacheDrop(media)
 		return false
 	}
 	seg := firstPlaylistURL(string(mbody), media)
-	if seg == "" {
+	if seg == "" || IsNoticeURL(seg) {
+		VODCacheDrop(masterURL)
+		VODCacheDrop(media)
 		return false
 	}
 	shead, ok := fetchURLCapped(ctx, client, seg, referer, ua, 8192, 8*time.Second)
@@ -74,16 +98,24 @@ func probeSegmentsLenient(ctx context.Context, client *http.Client, masterURL, r
 // while costing 0.3-1.8s on the fan-out's pacing collector. Verdict stays
 // lenient: definitive blocks only (unreachable, non-2xx, non-#EXTM3U).
 func probePlaylistsLenient(ctx context.Context, client *http.Client, masterURL, referer, ua string) bool {
+	if IsNoticeURL(masterURL) {
+		VODCacheDrop(masterURL)
+		return false
+	}
 	mhead, ok := fetchPlaylistCapped(ctx, client, masterURL, referer, ua, 65536, 6*time.Second)
-	if !ok || !strings.Contains(string(mhead), "#EXTM3U") {
+	if !ok || !strings.Contains(string(mhead), "#EXTM3U") || IsNoticePlaylist(string(mhead)) {
+		VODCacheDrop(masterURL)
 		return false
 	}
 	media := firstPlaylistURL(string(mhead), masterURL)
-	if media == "" {
+	if media == "" || IsNoticeURL(media) {
+		VODCacheDrop(masterURL)
 		return false
 	}
 	mbody, ok := fetchPlaylistCapped(ctx, client, media, referer, ua, 262144, 6*time.Second)
-	if !ok || !strings.Contains(string(mbody), "#EXTM3U") {
+	if !ok || !strings.Contains(string(mbody), "#EXTM3U") || IsNoticePlaylist(string(mbody)) {
+		VODCacheDrop(masterURL)
+		VODCacheDrop(media)
 		return false
 	}
 	return true

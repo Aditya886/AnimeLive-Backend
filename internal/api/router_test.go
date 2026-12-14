@@ -257,6 +257,56 @@ func TestRouterProxyHostNotOnAllowlist(t *testing.T) {
 	}
 }
 
+func TestRouterCORSAnimeLiveOriginsAndPreflight(t *testing.T) {
+	srv, _, _ := testEnv(t)
+
+	origins := []string{
+		"http://localhost:3000",
+		"http://127.0.0.1:3000",
+		"https://animlive.cc",
+		"https://www.animlive.cc",
+	}
+	for _, origin := range origins {
+		req, _ := http.NewRequest(http.MethodOptions, srv.URL+"/api/v1/proxy", nil)
+		req.Header.Set("Origin", origin)
+		req.Header.Set("Access-Control-Request-Method", "GET")
+		req.Header.Set("Access-Control-Request-Headers", "Authorization, Content-Type, Range")
+		resp, err := srv.Client().Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		resp.Body.Close()
+		if resp.StatusCode != http.StatusNoContent {
+			t.Errorf("preflight %s status = %d, want 204", origin, resp.StatusCode)
+		}
+		if got := resp.Header.Get("Access-Control-Allow-Origin"); got != origin {
+			t.Errorf("preflight %s ACAO = %q, want %q", origin, got, origin)
+		}
+		if got := resp.Header.Get("Access-Control-Allow-Credentials"); got != "true" {
+			t.Errorf("preflight %s ACAC = %q, want true", origin, got)
+		}
+	}
+}
+
+func TestRouterProxyRejectsNoticeURLWithCORSHeaders(t *testing.T) {
+	srv, _, _ := testEnv(t)
+
+	target := "https://embed.settlar.io/assets/copy-notice-6ed2a64a456f/s031.ts"
+	req, _ := http.NewRequest(http.MethodGet, srv.URL+"/api/v1/proxy?url="+strings.ReplaceAll(target, ":", "%3A"), nil)
+	req.Header.Set("Origin", "http://localhost:3000")
+	resp, err := srv.Client().Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusBadGateway {
+		t.Errorf("proxy notice status = %d, want 502", resp.StatusCode)
+	}
+	if got := resp.Header.Get("Access-Control-Allow-Origin"); got != "http://localhost:3000" {
+		t.Errorf("proxy notice ACAO = %q, want http://localhost:3000", got)
+	}
+}
+
 func base64URLEncode(b []byte) string {
 	return base64.RawURLEncoding.EncodeToString(b)
 }

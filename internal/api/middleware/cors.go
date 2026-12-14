@@ -64,7 +64,7 @@ func CORS(next http.Handler) http.Handler {
 		// ponytail: removed wildcard *.vercel.app and arbitrary origin reflection.
 		// Use ANIRAKU_CORS_ORIGINS env var for additional allowed origins.
 
-		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
+		w.Header().Set("Access-Control-Allow-Methods", "GET, HEAD, POST, PUT, DELETE, OPTIONS")
 		w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization, Range")
 		w.Header().Set("Access-Control-Expose-Headers", "Content-Type, Content-Length, Accept-Ranges, Content-Range, Cache-Control")
 		w.Header().Set("Access-Control-Max-Age", "86400")

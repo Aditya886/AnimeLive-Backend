@@ -11,6 +11,8 @@ services:
         value: "0.0.0.0"
       - key: ANIMELIVE_SERVER_DEBUG
         value: "false"
+      - key: ANIMELIVE_CORS_ORIGINS
+        value: "https://animlive.cc,https://www.animlive.cc,http://localhost:3000,http://127.0.0.1:3000"
       - key: ANIMELIVE_SUPABASE_URL
         sync: false
       - key: ANIMELIVE_SUPABASE_ANON_KEY

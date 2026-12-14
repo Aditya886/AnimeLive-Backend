@@ -514,6 +514,11 @@ func (h *Handlers) Proxy(w http.ResponseWriter, r *http.Request) { // Default: n
 		h.log.Warn().Str("proxy_host", host).Msg("proxy nuisance-ad host blocked")
 		h.respondError(w, http.StatusForbidden, "proxy target blocked")
 		return
+	} else if streaming.IsNoticeURL(decodedURL) {
+		h.log.Warn().Str("proxy_url", decodedURL).Msg("proxy provider notice asset blocked")
+		streaming.VODCacheDrop(decodedURL)
+		h.respondError(w, http.StatusBadGateway, "upstream returned provider notice instead of media")
+		return
 	} else if validateProxyTarget(host) != nil {
 		h.respondError(w, http.StatusForbidden, "proxy target not allowed")
 		return
@@ -891,6 +896,12 @@ func (h *Handlers) Proxy(w http.ResponseWriter, r *http.Request) { // Default: n
 				h.respondError(w, http.StatusBadGateway, "upstream playlist too large")
 				return
 			}
+			if streaming.IsNoticePlaylist(string(body)) {
+				h.log.Warn().Str("proxy_url", decodedURL).Msg("playlist contains provider notice asset")
+				streaming.VODCacheDrop(decodedURL)
+				h.respondError(w, http.StatusBadGateway, "upstream returned provider notice instead of media")
+				return
+			}
 			// Keep the RAW pre-rewrite body for the short VOD window: the next
 			// request for this URL (any lang, any proxyBase) rewrites it fresh.
 			if !isFlixcloudSource(decodedURL) {
@@ -910,12 +921,23 @@ func (h *Handlers) Proxy(w http.ResponseWriter, r *http.Request) { // Default: n
 			if isPlaylistBody(peek) {
 				if rest, rerr := io.ReadAll(io.LimitReader(resp.Body, 1<<20)); rerr == nil {
 					body := append(peek, rest...)
+					if streaming.IsNoticePlaylist(string(body)) {
+						h.log.Warn().Str("proxy_url", decodedURL).Msg("sniffed playlist contains provider notice asset")
+						streaming.VODCacheDrop(decodedURL)
+						h.respondError(w, http.StatusBadGateway, "upstream returned provider notice instead of media")
+						return
+					}
 					if !isFlixcloudSource(decodedURL) {
 						streaming.VODCacheSet(decodedURL, body)
 					}
 					h.serveRewrittenPlaylist(w, r, body, decodedURL, headersJSON, al, resp.StatusCode)
 					return
 				}
+			}
+			if looksLikeHTMLBytes(peek) {
+				h.log.Warn().Str("proxy_url", decodedURL).Msg("proxy blocked upstream HTML response masquerading as media")
+				h.respondError(w, http.StatusBadGateway, "upstream returned HTML instead of media")
+				return
 			}
 			resp.Body = io.NopCloser(io.MultiReader(bytes.NewReader(peek), resp.Body))
 		}
@@ -1024,6 +1046,14 @@ func cacheableMediaHeaders(w http.ResponseWriter, cacheControl string) {
 
 func looksLikeM3u8Bytes(body []byte) bool {
 	return strings.HasPrefix(strings.TrimSpace(string(body)), "#EXTM3U")
+}
+
+func looksLikeHTMLBytes(body []byte) bool {
+	trimmed := strings.ToLower(strings.TrimSpace(string(body)))
+	return strings.HasPrefix(trimmed, "<!doctype html") ||
+		strings.HasPrefix(trimmed, "<html") ||
+		strings.HasPrefix(trimmed, "<head") ||
+		strings.HasPrefix(trimmed, "<body")
 }
 
 // logUnwrappedFlixcloud warns ONLY when a flixcloud body still looks wrapped

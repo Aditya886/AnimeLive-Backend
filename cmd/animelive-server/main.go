@@ -147,7 +147,7 @@ func main() {
 
 // resolveServerAddr determines the listen address. Render's PORT env var
 // takes precedence over config.yaml and defaults, binding 0.0.0.0 when no
-// explicit ANIMELIVE_SERVER_HOST (or legacy ANIRAKU_SERVER_HOST) is set.
+// explicit ANIMELIVE_SERVER_HOST is set.
 // Local development falls back to 127.0.0.1:43211.
 func resolveServerAddr(cfg *config.Config) string {
 	host := strings.TrimSpace(cfg.Server.Host)

@@ -22,7 +22,7 @@ import (
 // again, and no egress trick re-grants it.
 //
 // The one exception is deliberate, operator-granted and exact: hosts listed
-// in ANIRAKU_PRIVATE_BRIDGE_HOSTS (comma-separated ip:port, currently the
+// in ANIMELIVE_PRIVATE_BRIDGE_HOSTS (comma-separated ip:port, currently the
 // self-hosted AniList mirror collocated with the backend on the same VPS).
 // The match happens on the concrete post-DNS ip:port, so redirects or a
 // DNS trick to any OTHER private address still fail; the media proxy's
@@ -47,7 +47,7 @@ func Control(_ /*network*/ string, address string, _ syscall.RawConn) error {
 
 // allowedBridge reports whether address (ip:port as the dialer presented
 // it) is on the bridge exception list. The list is re-derived
-// whenever ANIRAKU_PRIVATE_BRIDGE_HOSTS changes value, so it can be
+// whenever ANIMELIVE_PRIVATE_BRIDGE_HOSTS changes value, so it can be
 // adjusted across service restarts and tests can exercise both sides.
 func allowedBridge(address string) bool {
 	raw := core.Env("PRIVATE_BRIDGE_HOSTS")

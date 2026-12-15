@@ -2056,7 +2056,7 @@ func (m *Manager) collectNovuscloudServers(ctx context.Context, anilistID string
 	return nil
 }
 
-// collectAnvServers maps AnV (anv.to) sources onto Aniraku-style fruit
+// collectAnvServers maps AnV (anv.to) sources onto AnimeLive-style fruit
 // names (Mikan/Nashi/Bana = the site's Orange/Pear/Banana slots; ServerNames
 // carries them positionally).
 func (m *Manager) collectAnvServers(ctx context.Context, anilistID string, episode int, lang string) []core.Server {

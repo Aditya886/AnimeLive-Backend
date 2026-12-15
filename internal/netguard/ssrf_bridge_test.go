@@ -14,7 +14,7 @@ import (
 // axes: a public address dials because IsPublicIP says so, not because any
 // list contains it.
 func TestControlPrivateBridgeAllowlist(t *testing.T) {
-	t.Setenv("ANIRAKU_PRIVATE_BRIDGE_HOSTS", "127.0.0.1:4401, [::1]:4401, localhost-nope")
+	t.Setenv("ANIMELIVE_PRIVATE_BRIDGE_HOSTS", "127.0.0.1:4401, [::1]:4401, localhost-nope")
 
 	cases := []struct {
 		address string
@@ -53,7 +53,7 @@ func TestControlPrivateBridgeAllowlist(t *testing.T) {
 
 	// Dropping the env must dissolve the whole exception, immediately
 	// and without a restart.
-	t.Setenv("ANIRAKU_PRIVATE_BRIDGE_HOSTS", "")
+	t.Setenv("ANIMELIVE_PRIVATE_BRIDGE_HOSTS", "")
 	allowedBridge("127.0.0.1:4401") // force the reload under the same mutex path
 	if err := Control("tcp", "127.0.0.1:4401", nil); err == nil {
 		t.Fatal("list empty yet the bridge address still dials")

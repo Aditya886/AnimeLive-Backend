@@ -12,7 +12,7 @@ import (
 // InternalToken gates the API on a shared secret injected SERVER-SIDE by the
 // Cloudflare Pages frontend (BACKEND_INTERNAL_TOKEN -> X-Internal-Token).
 //
-// Threat model: scrapers that mirror the Aniraku frontend can replay browser
+// Threat model: scrapers that mirror the AnimeLive frontend can replay browser
 // traffic, but the token never reaches any browser — it is added by the
 // Pages function while proxying to this backend, so a scraper clone can only
 // see the frontend's rendered output.
@@ -22,11 +22,11 @@ import (
 // environment of the machine running the backend, not in this repository.
 //
 // Env (all read once at startup; rolling back = unset and restart):
-//   - ANIRAKU_INTERNAL_TOKEN      the shared secret
-//   - ANIRAKU_INTERNAL_ENFORCE    "1"/"true" to activate (default off)
-//   - ANIRAKU_TRUSTED_UA_PREFIXES comma-separated UA prefixes exempt from
+//   - ANIMELIVE_INTERNAL_TOKEN      the shared secret
+//   - ANIMELIVE_INTERNAL_ENFORCE    "1"/"true" to activate (default off)
+//   - ANIMELIVE_TRUSTED_UA_PREFIXES comma-separated UA prefixes exempt from
 //     the gate (the native app's own client)
-//   - ANIRAKU_TRUSTED_ORIGINS     comma-separated Origin/Referer substrings
+//   - ANIMELIVE_TRUSTED_ORIGINS     comma-separated Origin/Referer substrings
 //     exempt from the gate (browser traffic from the site's own pages)
 //   - Health endpoints stay open for uptime monitors.
 type internalTokenGate struct {
@@ -43,15 +43,12 @@ var internalGate internalTokenGate
 func (g *internalTokenGate) init() {
 	g.token = core.Env("INTERNAL_TOKEN")
 	// The Cloudflare Pages function presents the secret as
-	// x-aniraku-internal sourced from ITS OWN env var name
+	// X-Animelive-Internal sourced from ITS OWN env var name
 	// (BACKEND_INTERNAL_TOKEN) — accept both spellings so the deployment
 	// pairing works no matter which side named the variable.
 	g.tokens = map[string]struct{}{}
 	if g.token != "" {
 		g.tokens[g.token] = struct{}{}
-	}
-	if legacy := strings.TrimSpace(os.Getenv("ANIRAKU_INTERNAL_TOKEN")); legacy != "" {
-		g.tokens[legacy] = struct{}{}
 	}
 	if alt := strings.TrimSpace(os.Getenv("BACKEND_INTERNAL_TOKEN")); alt != "" {
 		g.tokens[alt] = struct{}{}
@@ -85,7 +82,7 @@ func (g *internalTokenGate) trustedUA(ua string) bool {
 }
 
 // trustedOrigin reports whether the Origin/Referer belongs to a trusted
-// site page (browser traffic arriving from the Aniraku frontend).
+// site page (browser traffic arriving from the AnimeLive frontend).
 func (g *internalTokenGate) trustedOrigin(r *http.Request) bool {
 	for _, h := range []string{"Origin", "Referer"} {
 		v := strings.ToLower(r.Header.Get(h))
@@ -117,12 +114,12 @@ func InternalToken(next http.Handler) http.Handler {
 			next.ServeHTTP(w, r)
 			return
 		}
-		// The Pages function sends the secret as `x-aniraku-internal`; the
+		// The Pages function sends the secret as `X-Animelive-Internal`; the
 		// original contract was `X-Internal-Token`. Accept both so either
 		// side can be rolled without breaking the site's proxied traffic.
 		token := r.Header.Get("X-Internal-Token")
 		if token == "" {
-			token = r.Header.Get("X-Aniraku-Internal")
+			token = r.Header.Get("X-Animelive-Internal")
 		}
 		if token != "" {
 			if _, ok := g.tokens[token]; ok {

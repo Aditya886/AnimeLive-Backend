@@ -14,7 +14,7 @@ import (
 func TestDynamicCDNPersistRoundTrip(t *testing.T) {
 	dir := t.TempDir()
 	file := filepath.Join(dir, "dynamic_cdn.json")
-	t.Setenv("ANIRAKU_DYNAMIC_CDN_FILE", file)
+	t.Setenv("ANIMELIVE_DYNAMIC_CDN_FILE", file)
 
 	resetDynamicCDNEntries()
 	dynamicCDNLoadOnce = sync.Once{}

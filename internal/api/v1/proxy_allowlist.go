@@ -17,7 +17,7 @@ import (
 // Provider CDNs rotate hostnames (observed: vidtub.akirax.buzz,
 // vidtub.shiora.site, hls.anidb.app, www.animegg.org, video.wixstatic.com),
 // so matching is suffix-based and the list is extendable at runtime via
-// ANIRAKU_PROXY_CDN_ALLOWLIST (comma-separated hostnames/suffixes).
+// ANIMELIVE_PROXY_CDN_ALLOWLIST (comma-separated hostnames/suffixes).
 var defaultCDNSuffixes = []string{
 	// Miruro-family HLS CDNs (observed live + referenced in code)
 	"akirax.buzz", "shiora.site", "anidb.app", "uwucdn.com", "owocdn.com",
@@ -279,10 +279,10 @@ func dynamicEntryLive(host string) bool {
 // and redeploys don't wipe the dynamic allowlist (a wipe turns every
 // in-flight edge-cached playlist into 403s until each upstream is
 // re-fetched). The default is RELATIVE to the service working directory
-// (the VPS layout is ~/Aniraku-Backend with a data/ dir next to .env —
+// (the VPS layout is ~/AnimeLive-Backend with a data/ dir next to .env —
 // the old /app/data/ absolute default never existed there, so learning
 // was silently volatile across every restart). Overridable for tests via
-// ANIRAKU_DYNAMIC_CDN_FILE.
+// ANIMELIVE_DYNAMIC_CDN_FILE.
 func dynamicCDNFilePath() string {
 	if p := core.Env("DYNAMIC_CDN_FILE"); p != "" {
 		return p

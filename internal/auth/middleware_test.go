@@ -15,7 +15,7 @@ import (
 // flip it at runtime; t.Cleanup guarantees other tests never inherit it.
 func allowLoopbackEgress(t *testing.T) {
 	t.Helper()
-	t.Setenv("ANIRAKU_ALLOW_PRIVATE_EGRESS", "1")
+	t.Setenv("ANIMELIVE_ALLOW_PRIVATE_EGRESS", "1")
 }
 
 // testContext carries a synthetic authenticated request: the middleware chain

@@ -112,7 +112,7 @@ only: never wrapped URLs).
   (lang-keyed), AnimeGG/AniWaves show 24 h + resolve 10 min,
   MegaVid fresh per resolve (short-lived tokens),
   Zenbu index episode | none (fresh per resolve).
-- **Upstream AniList endpoint is `https://graphql.aniraku.tech`** (zero
+- **Upstream AniList endpoint is `https://graphql.anilist.co`** (zero
   rate limit): never `graphql.anilist.co`.
 
 ## Probes (verify before listing)
@@ -159,15 +159,15 @@ parsing (`m3uAudioLangs`) back the verification layers.
 - Live probe (needs prod-egress semantics):
   `go test -c ./internal/streaming/ -o /tmp/streaming.test`,
   copy to the server, run with
-  `ANIRAKU_LIVE_PROBE=1 ANIRAKU_LIVE_PROBE_ID=.. ANIRAKU_LIVE_PROBE_EP=.. ANIRAKU_LIVE_PROBE_LANG=..`.
+  `ANIMELIVE_LIVE_PROBE=1 ANIMELIVE_LIVE_PROBE_ID=.. ANIMELIVE_LIVE_PROBE_EP=.. ANIMELIVE_LIVE_PROBE_LANG=..`.
   The probe prints per-provider OK/FAIL: the evidence required before
   claiming a provider works.
 - Deploy: CI builds and publishes the release binary; the box runs a bare
   systemd unit. Swap + restart:
   build `CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath
-  -ldflags="-s -w" -o aniraku-server-arm64 ./cmd/aniraku-server`,
-  copy to the box, `mv` it over `~/aniraku-bin/aniraku-server`,
-  `sudo -n systemctl restart aniraku-api.service`, then health `200`
+  -ldflags="-s -w" -o animelive-server-arm64 ./cmd/animelive-server`,
+  copy to the box, `mv` it over `~/animelive-bin/animelive-server`,
+  `sudo -n systemctl restart animelive-api.service`, then health `200`
   + a live `/servers` check. Always rebase before push (another actor
   commits).
 - Disk: the app writes zero bytes to disk (VOD cache is RAM-only);

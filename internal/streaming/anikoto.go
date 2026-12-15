@@ -569,7 +569,7 @@ func resolveMegaPlayEmbed(ctx context.Context, client *http.Client, embedURL str
 // passes where ours is refused (verified live: real embed pages + working
 // getSourcesNew through it). Used ONLY as a fallback after a direct
 // failure, never primary, so normal traffic never depends on
-// third-party generosity. ANIRAKU_MEGAPLAY_WORKER overrides without a
+// third-party generosity. ANIMELIVE_MEGAPLAY_WORKER overrides without a
 // rebuild; empty disables the fallback.
 var megaplayWorkerBase = megaplayWorkerBaseFromEnv()
 

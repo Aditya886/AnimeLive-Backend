@@ -13,23 +13,23 @@ import (
 // episode-resolution path into timed phases so the latency bottleneck is
 // measurable, not guessed:
 //
-//	ANIRAKU_LIVE_PROBE=1 go test ./internal/tmdb/ -run TestLiveEpisodesTiming -v
+//	ANIMELIVE_LIVE_PROBE=1 go test ./internal/tmdb/ -run TestLiveEpisodesTiming -v
 //
-// Optional: ANIRAKU_LIVE_PROBE_ID=<anilist id> (default 21, One Piece).
-// Requires ANIRAKU_TMDB_READ_ACCESS_TOKEN (or TMDB_READ_ACCESS_TOKEN).
+// Optional: ANIMELIVE_LIVE_PROBE_ID=<anilist id> (default 21, One Piece).
+// Requires ANIMELIVE_TMDB_READ_ACCESS_TOKEN (or TMDB_READ_ACCESS_TOKEN).
 func TestLiveEpisodesTiming(t *testing.T) {
-	if os.Getenv("ANIRAKU_LIVE_PROBE") != "1" {
-		t.Skip("live probe disabled (set ANIRAKU_LIVE_PROBE=1)")
+	if os.Getenv("ANIMELIVE_LIVE_PROBE") != "1" {
+		t.Skip("live probe disabled (set ANIMELIVE_LIVE_PROBE=1)")
 	}
-	token := os.Getenv("ANIRAKU_TMDB_READ_ACCESS_TOKEN")
+	token := os.Getenv("ANIMELIVE_TMDB_READ_ACCESS_TOKEN")
 	if token == "" {
 		token = os.Getenv("TMDB_READ_ACCESS_TOKEN")
 	}
 	if token == "" {
-		t.Skip("no TMDB token (set ANIRAKU_TMDB_READ_ACCESS_TOKEN)")
+		t.Skip("no TMDB token (set ANIMELIVE_TMDB_READ_ACCESS_TOKEN)")
 	}
 	anilistID := 21 // One Piece: 1178 episodes, many TMDB seasons
-	if v := os.Getenv("ANIRAKU_LIVE_PROBE_ID"); v != "" {
+	if v := os.Getenv("ANIMELIVE_LIVE_PROBE_ID"); v != "" {
 		if n, err := strconv.Atoi(v); err == nil {
 			anilistID = n
 		}

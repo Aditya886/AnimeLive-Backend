@@ -6,8 +6,8 @@ projection, children) with TTLs tuned for self-hosting (3-10h). Builds are
 lazy: the FIRST hit for a never-seen page/sort/projection combination pays the
 full shard-merge cost (seconds for deep pages), so unseen catalog cells feel
 slow until something touches them. This script walks the exact query shapes
-the Aniraku-App sends - byte-identical query text and variables, copied from
-Aniraku-App/lib/anilist.ts so cache keys line up (the engine hashes the query
+the AnimeLive-Frontend sends - byte-identical query text and variables, copied from
+AnimeLive-Frontend/lib/anilist.ts so cache keys line up (the engine hashes the query
 projection into the cache key) - and therefore turns every routine app request
 into a warm cache hit.
 
@@ -26,9 +26,9 @@ import time
 import urllib.request
 
 URL = "http://127.0.0.1:4401/"
-UA = {"Content-Type": "application/json", "User-Agent": "aniraku-mirror-warm/1.0"}
+UA = {"Content-Type": "application/json", "User-Agent": "animelive-mirror-warm/1.0"}
 
-# ---- app field texts (verbatim from Aniraku-App/lib/anilist.ts) -------------
+# ---- app field texts (verbatim from AnimeLive-Frontend/lib/anilist.ts) -------------
 FIELDS = ("\n  id type title { romaji english native } coverImage { large extraLarge color } bannerImage\n"
           "  description(asHtml: false) genres format status episodes duration averageScore popularity\n"
           "  season seasonYear isAdult idMal nextAiringEpisode { episode airingAt }\n"

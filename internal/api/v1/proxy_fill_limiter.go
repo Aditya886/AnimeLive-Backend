@@ -16,8 +16,8 @@ import (
 // upstream connection + goroutine + buffers held for the whole paced copy,
 // so the proxy's memory profile is unbounded exactly when it matters:
 // evening peak, when fills stack up faster than the pacer drains them.
-// The kernel OOM-killed aniraku-server three times on Oct 15-16
-// (kernel: oom-kill task=aniraku-server, restart_count=3) and each wedge
+// The kernel OOM-killed animelive-server three times on Oct 15-16
+// (kernel: oom-kill task=animelive-server, restart_count=3) and each wedge
 // required a manual reboot.
 //
 // The limiter bounds how many upstream fills may run at once. Requests
@@ -29,7 +29,7 @@ import (
 // fill. The hop is taken AFTER the SSRF/allowlist gates so garbage URLs
 // never occupy slots.
 //
-// ANIRAKU_PROXY_MAX_STREAMS overrides the cap; 0 disables the limiter
+// ANIMELIVE_PROXY_MAX_STREAMS overrides the cap; 0 disables the limiter
 // entirely. The value is read at process start; changing it requires a
 // restart (documented for operators, same contract as the shaping envar
 // in proxy_throttle.go).
@@ -42,7 +42,7 @@ import (
 // 1000+ legitimate viewers generate. Production never shed a single
 // fill at 96 over the previous 7 days.
 const (
-	limiterEnv        = "ANIRAKU_PROXY_MAX_STREAMS"
+	limiterEnv        = "ANIMELIVE_PROXY_MAX_STREAMS"
 	limiterDefaultCap = 512
 	limiterQueueHold  = 10 * time.Second
 )

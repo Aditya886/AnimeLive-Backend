@@ -17,7 +17,7 @@ import (
 	"github.com/Aditya886/AnimeLive-Backend/internal/core"
 )
 
-// envInt reads a numeric ANIMELIVE_<suffix> (or legacy ANIRAKU_<suffix>) override,
+// envInt reads a numeric ANIMELIVE_<suffix> override,
 // falling back to def when unset or malformed. Used for rate-limit tuning knobs.
 func envInt(suffix string, def int) int {
 	if v := core.Env(suffix); v != "" {
@@ -43,7 +43,7 @@ func NewRouter(cfg *config.Config, log zerolog.Logger) (*chi.Mux, *middleware.Ra
 	r.Use(middleware.SecurityHeaders)
 	r.Use(middleware.CORS)
 	// Edge hardening: internal-token gate (default off; activates with
-	// ANIRAKU_INTERNAL_ENFORCE=1 + ANIRAKU_INTERNAL_TOKEN on this box).
+	// ANIMELIVE_INTERNAL_ENFORCE=1 + ANIMELIVE_INTERNAL_TOKEN on this box).
 	r.Use(middleware.InternalToken)
 
 	// Compression applies only to the JSON API response bodies (attached per
@@ -165,7 +165,7 @@ func NewRouter(cfg *config.Config, log zerolog.Logger) (*chi.Mux, *middleware.Ra
 		r.Get("/api/v1/admin/stats", h.AdminStats)
 		r.Get("/api/v1/metrics", h.Metrics)
 
-		// pprof is opt-in (ANIRAKU_ENABLE_PPROF=true): live CPU/heap profiles
+		// pprof is opt-in (ANIMELIVE_ENABLE_PPROF=true): live CPU/heap profiles
 		// for production debugging, still behind auth + admin. When disabled
 		// the routes 404 by simply not being registered.
 		if cfg.Server.EnablePprof {

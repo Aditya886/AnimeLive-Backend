@@ -1,11 +1,11 @@
-# Support Aniraku
+# Support AnimeLive
 
 > [!IMPORTANT]
-> **Keep Aniraku online.** Backend bills are paid from voluntary support. Aniraku is free, open-source, and has **no ads and no paid tier**; donations never change access. If Aniraku has saved you time, a small contribution keeps the servers and the library running.
+> **Keep AnimeLive online.** Backend bills are paid from voluntary support. AnimeLive is free, open-source, and has **no ads and no paid tier**; donations never change access. If AnimeLive has saved you time, a small contribution keeps the servers and the library running.
 
-Aniraku is an open-source project. Support is entirely voluntary and helps fund **hosting, releases, and open-source development**. It never changes access to Aniraku features.
+AnimeLive is an open-source project. Support is entirely voluntary and helps fund **hosting, releases, and open-source development**. It never changes access to AnimeLive features.
 
-**Aniraku already has a huge library, and it's growing fast** — titles are added as quickly as you ask for them. **Missing something?** Email [`sho.islam0311@proton.me`](mailto:sho.islam0311@proton.me) and it'll get added.
+**AnimeLive already has a huge library, and it's growing fast** — titles are added as quickly as you ask for them. **Missing something?** Email [`sho.islam0311@proton.me`](mailto:sho.islam0311@proton.me) and it'll get added.
 
 ## Patreon
 
@@ -20,7 +20,7 @@ Send only **USDT on BSC (BEP20)** to:
 ```
 
 > [!WARNING]
-> Send **USDT on BSC (BEP20) only**. Any other coin or network can be lost permanently. Aniraku staff will never DM you first asking for money.
+> Send **USDT on BSC (BEP20) only**. Any other coin or network can be lost permanently. AnimeLive staff will never DM you first asking for money.
 
 ## What support funds
 

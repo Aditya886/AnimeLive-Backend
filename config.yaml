@@ -22,4 +22,4 @@ logging:
 
 update:
   channel: stable
-  url: https://api.aniraku.app/update
+  url: ""

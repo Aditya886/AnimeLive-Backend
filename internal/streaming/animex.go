@@ -1100,7 +1100,7 @@ func (p *AnimeXProvider) resolveProvider(ctx context.Context, anilistID string, 
 	// 2. Probe + tag. The API returns direct CDN URLs gated behind per-
 	// provider Referer/User-Agent headers (returned in apiResp.Headers).
 	// Browsers cannot attach those headers themselves, so playback always
-	// goes through the Aniraku media proxy: every source ships with
+	// goes through the AnimeLive media proxy: every source ships with
 	// Verification "proxy" and the provider headers attached to the result.
 	// A failed probe is not fatal, the proxy egress and residential clients
 	// can reach CDNs that block this server.

@@ -8,8 +8,7 @@ import (
 	"github.com/Aditya886/AnimeLive-Backend/internal/core"
 )
 
-// trustedProxyCIDRs parses ANIMELIVE_TRUSTED_PROXY_CIDRS (or legacy
-// ANIRAKU_TRUSTED_PROXY_CIDRS) into a reusable list. Empty when unset.
+// trustedProxyCIDRs parses ANIMELIVE_TRUSTED_PROXY_CIDRS into a reusable list. Empty when unset.
 func trustedProxyCIDRs() []*net.IPNet {
 	var out []*net.IPNet
 	for _, c := range strings.Split(core.Env("TRUSTED_PROXY_CIDRS"), ",") {

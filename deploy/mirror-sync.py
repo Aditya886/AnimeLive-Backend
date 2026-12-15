@@ -31,7 +31,7 @@ BASE = os.path.expanduser("~/mirror-sync")
 LIVE = os.path.expanduser("~/mirror-data")
 JS = "https://cdn.jsdelivr.net/gh/Shoislam0311/anilist-offline-db@main/docs/api"
 RELEASES = "https://api.github.com/repos/Shoislam0311/anilist-offline-db/releases/latest"
-UA = {"User-Agent": "aniraku-mirror-sync/1.0 (henix user timer)"}
+UA = {"User-Agent": "animelive-mirror-sync/1.0 (henix user timer)"}
 KEEP = 2  # keep the newest release dir + one previous for instant rollback
 
 

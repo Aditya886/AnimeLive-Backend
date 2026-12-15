@@ -17,33 +17,33 @@ import (
 // It is skipped unless explicitly requested, so CI never depends on
 // third-party site availability:
 //
-//	ANIRAKU_LIVE_PROBE=1 go test ./internal/streaming/ -run TestLiveProviderProbe -v
+//	ANIMELIVE_LIVE_PROBE=1 go test ./internal/streaming/ -run TestLiveProviderProbe -v
 //
 // Optional env overrides:
 //
-//	ANIRAKU_LIVE_PROBE_ID      AniList ID to probe (default 1, Cowboy Bebop)
-//	ANIRAKU_LIVE_PROBE_EP      episode number (default 1)
-//	ANIRAKU_LIVE_PROBE_LANG    sub or dub (default sub)
+//	ANIMELIVE_LIVE_PROBE_ID      AniList ID to probe (default 1, Cowboy Bebop)
+//	ANIMELIVE_LIVE_PROBE_EP      episode number (default 1)
+//	ANIMELIVE_LIVE_PROBE_LANG    sub or dub (default sub)
 func TestLiveProviderProbe(t *testing.T) {
-	if os.Getenv("ANIRAKU_LIVE_PROBE") != "1" {
-		t.Skip("live probe disabled (set ANIRAKU_LIVE_PROBE=1)")
+	if os.Getenv("ANIMELIVE_LIVE_PROBE") != "1" {
+		t.Skip("live probe disabled (set ANIMELIVE_LIVE_PROBE=1)")
 	}
 
 	animeID := 1
-	if v := os.Getenv("ANIRAKU_LIVE_PROBE_ID"); v != "" {
+	if v := os.Getenv("ANIMELIVE_LIVE_PROBE_ID"); v != "" {
 		if n, err := strconv.Atoi(v); err == nil {
 			animeID = n
 		}
 	}
 	episode := 1
-	if v := os.Getenv("ANIRAKU_LIVE_PROBE_EP"); v != "" {
+	if v := os.Getenv("ANIMELIVE_LIVE_PROBE_EP"); v != "" {
 		if n, err := strconv.Atoi(v); err == nil {
 			episode = n
 		}
 	}
 
 	lang := "sub"
-	if v := os.Getenv("ANIRAKU_LIVE_PROBE_LANG"); v != "" {
+	if v := os.Getenv("ANIMELIVE_LIVE_PROBE_LANG"); v != "" {
 		lang = v
 	}
 

@@ -2,13 +2,13 @@
 
 **Last updated: August 2026**
 
-Aniraku ("we", "our") operates the backend API service for the Aniraku anime streaming platform at [aniraku.vercel.app](https://aniraku.vercel.app). This Privacy Policy describes how the service handles your information.
+AnimeLive ("we", "our") operates the backend API service for the AnimeLive anime streaming platform at [animelive.cc](https://animelive.cc). This Privacy Policy describes how the service handles your information.
 
 ## What the backend does
 
 The backend is a thin proxy and API layer. It:
 
-- Proxies video-stream requests from the Aniraku app to upstream anime hosts, so the hosts don't see your IP address: our server connects on your behalf.
+- Proxies video-stream requests from the AnimeLive app to upstream anime hosts, so the hosts don't see your IP address: our server connects on your behalf.
 - Fetches anime metadata from AniList and search fallbacks from Jikan (MyAnimeList).
 - Reads and writes your user data (profile, watch history, bookmarks, favorites, comments, likes, settings) in Supabase: strictly scoped to your account via your signed JWT. Row-level security prevents any request from reading or modifying another account's data. The backend holds no service-level credentials for user data; every write is performed as you.
 
@@ -62,4 +62,4 @@ We may update this policy; the revision date above reflects the latest version. 
 
 ## Contact
 
-Open an issue on [GitHub](https://github.com/Aniraku/Aniraku/issues) for privacy concerns.
+Open an issue on [GitHub](https://github.com/AnimeLive/AnimeLive/issues) for privacy concerns.

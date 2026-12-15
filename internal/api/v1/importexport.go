@@ -17,17 +17,17 @@ import (
 	"github.com/Aditya886/AnimeLive-Backend/internal/auth"
 )
 
-// Import / Export of library lists between Aniraku and the user's
+// Import / Export of library lists between AnimeLive and the user's
 // connected MAL / AniList accounts. Both directions reuse the OAuth
 // tokens stored by the sync feature (Settings → Library Sync).
 //
-//	import = pull provider list → Aniraku bookmarks + watch_history +
+//	import = pull provider list → AnimeLive bookmarks + watch_history +
 //	         episode_ratings (progress, status and scores are merged in:
-//	         provider episodes advance Aniraku's max episode and RECONCILE
+//	         provider episodes advance AnimeLive's max episode and RECONCILE
 //	         import-synthesized rows down to the provider's count, a
 //	         re-import makes local progress exactly match the source,
 //	         provider scores only fill titles with no local ratings)
-//	export = push Aniraku favorites → provider library, writing progress
+//	export = push AnimeLive favorites → provider library, writing progress
 //	         (num_watched_episodes), list status (all six AniList states:
 //	         CURRENT/PLANNING/COMPLETED/PAUSED/DROPPED/REPEATING, MAL's
 //	         closest mapping) and score in a single per-title write.
@@ -69,7 +69,7 @@ const (
 	exportWriteCap = 60 // max provider writes per export (bounds request time)
 	// exportTimeBudget hard-stops an export's write loop so the JSON response
 	// is always on its way well before Cloudflare's 100s proxied-request
-	// ceiling (api.aniraku.tech sits behind Cloudflare). The old 150s budget
+	// ceiling (api.animelive.cc sits behind Cloudflare). The old 150s budget
 	// could outlive the edge timeout, producing an HTML 524 with no CORS
 	// headers; the browser then reported a generic "Export failed". Past the
 	// budget the handler responds with limited=true and the client re-runs to
@@ -258,7 +258,7 @@ func statusForMAL(status string) string {
 }
 
 // anilistScoreToTen converts an AniList MediaList.score value (which is
-// formatted per the viewer's scoreFormat) to a 1-10 Aniraku score.
+// formatted per the viewer's scoreFormat) to a 1-10 AnimeLive score.
 // Returns 0 when there is no score.
 func anilistScoreToTen(score float64, format string) int {
 	if score <= 0 {
@@ -592,7 +592,7 @@ func (h *Handlers) loadUserBookmarkStatus(ctx context.Context, userID string) (m
 // noEvidencePlanningFix reports whether a provider row with no local
 // evidence (never watched, no stored status) should be re-planned instead
 // of skipped: "watching with zero episodes" is the exact artifact old
-// Aniraku exports left on every favorited title (status watching, episode
+// AnimeLive exports left on every favorited title (status watching, episode
 // count omitted), watching-through always carries at least episode 1.
 func noEvidencePlanningFix(remoteStatus string, remoteProgress int, wantStatus string) bool {
 	return remoteStatus == listCurrent && remoteProgress == 0 && wantStatus == listPlanning
@@ -604,7 +604,7 @@ func noEvidencePlanningFix(remoteStatus string, remoteProgress int, wantStatus s
 //   - PLANNING always exports 0: planning means nothing has been watched,
 //     so a provider carrying a count on a planning entry is stale export
 //     damage (the plan_to_watch-with-full-progress artifact).
-//   - No local rows, or rows but nothing finished: Aniraku has no finished
+//   - No local rows, or rows but nothing finished: AnimeLive has no finished
 //     evidence, keep the provider's own progress untouched (write=false).
 //   - Local count above the provider's: only REAL player evidence may RAISE
 //     a provider. Import-synthesized rows are mirrors of whatever the
@@ -1068,7 +1068,7 @@ func (h *Handlers) loadUserAnimeScores(ctx context.Context, userID string, ids [
 	return scores, nil
 }
 
-// runProviderImport merges normalized provider entries into Aniraku:
+// runProviderImport merges normalized provider entries into AnimeLive:
 // bookmarks for every title, watch_history rows that advance the local
 // max episode and reconcile import-synthesized rows down to the
 // provider's count, and scores only for titles with no local ratings.
@@ -1317,13 +1317,13 @@ func (h *Handlers) runProviderImport(ctx context.Context, userID string, entries
 }
 
 // ────────────────────────────────────────────────────────────────
-// Import: provider list → Aniraku favorites
+// Import: provider list → AnimeLive favorites
 // ────────────────────────────────────────────────────────────────
 
 // ImportMAL pulls the user's own MyAnimeList anime list (needs the MAL
-// account connected in Settings) and merges it into Aniraku: bookmarks
+// account connected in Settings) and merges it into AnimeLive: bookmarks
 // for every title, watch_history advanced to the provider's episode
-// count, and scores filled in where Aniraku has none.
+// count, and scores filled in where AnimeLive has none.
 func (h *Handlers) ImportMAL(w http.ResponseWriter, r *http.Request) {
 	liftExportWriteDeadline(w)
 	userID := auth.GetUserID(r.Context())
@@ -1430,7 +1430,7 @@ func (h *Handlers) ImportMAL(w http.ResponseWriter, r *http.Request) {
 	anilistIDs, err := h.resolveMalIDsToAniList(r.Context(), malIDs)
 	if err != nil {
 		h.log.Warn().Err(err).Msg("mal import: id mapping failed")
-		h.respondError(w, http.StatusBadGateway, "could not map your list to Aniraku IDs")
+		h.respondError(w, http.StatusBadGateway, "could not map your list to AnimeLive IDs")
 		return
 	}
 	entries := make([]providerEntry, 0, len(malIDs))
@@ -1477,9 +1477,9 @@ func (h *Handlers) ImportMAL(w http.ResponseWriter, r *http.Request) {
 }
 
 // ImportAniList pulls the user's AniList anime list (needs the AniList
-// account connected in Settings) and merges it into Aniraku: bookmarks
+// account connected in Settings) and merges it into AnimeLive: bookmarks
 // for every title, watch_history advanced to the provider's progress,
-// and scores filled in where Aniraku has none.
+// and scores filled in where AnimeLive has none.
 func (h *Handlers) ImportAniList(w http.ResponseWriter, r *http.Request) {
 	liftExportWriteDeadline(w)
 	userID := auth.GetUserID(r.Context())
@@ -1643,10 +1643,10 @@ func (h *Handlers) ImportAniList(w http.ResponseWriter, r *http.Request) {
 }
 
 // ────────────────────────────────────────────────────────────────
-// Export: Aniraku favorites → provider library
+// Export: AnimeLive favorites → provider library
 // ────────────────────────────────────────────────────────────────
 
-// exportCompleted reports whether Aniraku considers a title finished.
+// exportCompleted reports whether AnimeLive considers a title finished.
 // A known episode total is authoritative: Episode counts FINISHED
 // episodes, so Episode >= total. With no total the series must show it
 // ended (AniList status FINISHED) AND the newest row must be fully
@@ -1805,7 +1805,7 @@ func parseAniListBulkResult(raw []byte, aliases int) (ok []bool, firstErr string
 	return ok, firstErr
 }
 
-// ExportMAL pushes Aniraku favorites into the user's connected MyAnimeList
+// ExportMAL pushes AnimeLive favorites into the user's connected MyAnimeList
 // library, writing progress (num_watched_episodes), status
 // (watching/completed) and score in a single per-title write.
 //
@@ -1958,7 +1958,7 @@ func (h *Handlers) ExportMAL(w http.ResponseWriter, r *http.Request) {
 			remoteStatus = normalizeMALStatus(rem.Status)
 		}
 		if remoteStatus == listCompleted && wantStatus != listCompleted && state.MaxRow == 0 {
-			// MAL says COMPLETED and Aniraku has no watch row for the
+			// MAL says COMPLETED and AnimeLive has no watch row for the
 			// title: a bare favorite carries no evidence, so it must not
 			// downgrade MAL's completed state to watching.
 			skipped++
@@ -1970,7 +1970,7 @@ func (h *Handlers) ExportMAL(w http.ResponseWriter, r *http.Request) {
 			// a bare favorite must not rewrite what MAL already says,
 			// plan_to_watch stays plan_to_watch, watching with real
 			// episodes stays watching. The only shape rewritten is
-			// "watching with zero episodes": the artifact old Aniraku
+			// "watching with zero episodes": the artifact old AnimeLive
 			// exports left on every favorite (see noEvidencePlanningFix).
 			// Titles MAL doesn't have yet are still added as PLANNING.
 			skipped++
@@ -2092,7 +2092,7 @@ func (h *Handlers) ExportMAL(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// ExportAniList pushes Aniraku favorites into the user's connected AniList
+// ExportAniList pushes AnimeLive favorites into the user's connected AniList
 // library, writing progress, list status (all six states) and score
 // (scoreRaw) in a single per-title write. Titles whose remote status +
 // progress + score already match are skipped (exact-match, not merely
@@ -2246,7 +2246,7 @@ func (h *Handlers) ExportAniList(w http.ResponseWriter, r *http.Request) {
 		num, numWrite := exportProgress(wp, stored, remoteProgress)
 		if cur, ok := remote[id]; ok {
 			if cur.Status == listCompleted && wantStatus != listCompleted && wp.MaxRow == 0 {
-				// AniList says COMPLETED and Aniraku has no watch row for
+				// AniList says COMPLETED and AnimeLive has no watch row for
 				// the title: a bare favorite carries no evidence, so it
 				// must not downgrade AniList's completed state.
 				skipped++
@@ -2257,7 +2257,7 @@ func (h *Handlers) ExportAniList(w http.ResponseWriter, r *http.Request) {
 				// No local evidence at all (never watched, no stored
 				// status): a bare favorite must not rewrite what AniList
 				// already says, except the "watching with zero episodes"
-				// artifact old Aniraku exports left behind.
+				// artifact old AnimeLive exports left behind.
 				skipped++
 				continue
 			}

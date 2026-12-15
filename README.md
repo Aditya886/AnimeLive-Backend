@@ -2,15 +2,15 @@
 
 # AnimeLive Backend
 
-Go service layer for the AnimeLive web client (`https://animelive.cc`), derived from the MIT-licensed [Aniraku-Backend](https://github.com/Aniraku/Aniraku-Backend).
+Go service layer for the AnimeLive web client (`https://animelive.cc`), derived from the MIT-licensed [AnimeLive-Backend](https://github.com/AnimeLive/AnimeLive-Backend).
 
-<a href="https://github.com/Aniraku/Aniraku">Client</a>
+<a href="https://github.com/AnimeLive/AnimeLive">Client</a>
 &nbsp; · &nbsp;
-<a href="https://github.com/Aniraku/Aniraku-App">Android client</a>
+<a href="https://github.com/AnimeLive/AnimeLive-Frontend">Android client</a>
 &nbsp; · &nbsp;
 <a href="https://discord.gg/kFajq9R9Ft">Discord</a>
 &nbsp; · &nbsp;
-<a href="https://t.me/aniraku_updates">Telegram</a>
+<a href="https://t.me/animelive_updates">Telegram</a>
 &nbsp; · &nbsp;
 <a href="CONTRIBUTING.md">Contribute</a>
 &nbsp; · &nbsp;
@@ -20,21 +20,21 @@ Go service layer for the AnimeLive web client (`https://animelive.cc`), derived 
 
 ---
 
-## Support Aniraku
+## Support AnimeLive
 
-Aniraku is open source. Voluntary support helps fund **hosting, releases, and open-source development** and never changes access to API or app features.
+AnimeLive is open source. Voluntary support helps fund **hosting, releases, and open-source development** and never changes access to API or app features.
 > [!IMPORTANT]
 > This branch uses a **publicly hosted Anilist offline database** for metadata Helping with **no rate limits**.
 > - **Ok the rest-api Web-GUI is being disabled to keep the service lightweight for playback coordination and episode routes**. Enjoy
-> - **Anilist Mirror Graphql With Same Anilist Endpoint:** [Mirror](https://graphql.aniraku.tech)
+> - **Anilist Mirror Graphql With Same Anilist Endpoint:** [Mirror](https://graphql.anilist.co)
 > - **GitHub Repository:** [Shoislam0311/anilist-offline-db](https://github.com/Shoislam0311/anilist-offline-db)
 
 > [!CAUTION]
->If it has saved you time, a small donation keeps it up. And the library keeps growing. Feature requests and metadata corrections go through the [issue tracker](https://github.com/Aniraku/Aniraku-Backend/issues).
+>If it has saved you time, a small donation keeps it up. And the library keeps growing. Feature requests and metadata corrections go through the [issue tracker](https://github.com/AnimeLive/AnimeLive-Backend/issues).
 > 
 <p align="center">
-  <a href="https://discord.gg/kFajq9R9Ft"><img src="https://img.shields.io/badge/Discord-Join%20the%20server-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Join the Aniraku Discord" /></a>
-  <a href="https://t.me/aniraku_updates"><img src="https://img.shields.io/badge/Telegram-Join%20updates-26A5E4?style=for-the-badge&logo=telegram&logoColor=white" alt="Join Aniraku on Telegram" /></a>
+  <a href="https://discord.gg/kFajq9R9Ft"><img src="https://img.shields.io/badge/Discord-Join%20the%20server-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Join the AnimeLive Discord" /></a>
+  <a href="https://t.me/animelive_updates"><img src="https://img.shields.io/badge/Telegram-Join%20updates-26A5E4?style=for-the-badge&logo=telegram&logoColor=white" alt="Join AnimeLive on Telegram" /></a>
   <a href="https://patreon.com/ShoIslam"><img src="https://img.shields.io/badge/Support_on_Patreon-FF4D4D?style=for-the-badge&logo=patreon&logoColor=white" alt="Support on Patreon" /></a>
 </p>
 <p align="center">
@@ -43,7 +43,7 @@ Aniraku is open source. Voluntary support helps fund **hosting, releases, and op
 
 ## What this service does
 
-Aniraku-Backend keeps the client-facing API separate from provider-specific work. It handles API routing, authentication, episode metadata, playback coordination, account data, sync, and the network checks needed around upstream requests.
+AnimeLive-Backend keeps the client-facing API separate from provider-specific work. It handles API routing, authentication, episode metadata, playback coordination, account data, sync, and the network checks needed around upstream requests.
 
 The service is written entirely in **Go**, one binary in one container, no external services to run. Playback is coordinated by a pluggable source layer (see [the provider guide](docs/PROVIDERS.md)): each module serves one upstream family, the manager fans requests out across the enabled modules, verifies what comes back, and falls down the chain when a module fails. Modules are enabled or disabled through configuration, and the request flow is identical for all of them.
 
@@ -54,7 +54,7 @@ Episode titles/thumbnails are resolved via **AniZip + TMDB** (AniBridge verified
 ## Request flow
 
 ```text
-Aniraku web / Android client
+AnimeLive web / Android client
               │
               ▼
         Chi HTTP router
@@ -108,9 +108,9 @@ The default configuration is in [`config.yaml`](config.yaml). Secrets are read f
 
 **Key areas:**
 - `server.host/port/debug`, `ui_dist`;
-- `supabase.url/anon_key/service_key/jwt_aud`, `jwks_url` is derived automatically (`{url}/auth/v1/.well-known/jwks.json`), override with `ANIRAKU_SUPABASE_JWKS_URL` only if needed;
+- `supabase.url/anon_key/service_key/jwt_aud`, `jwks_url` is derived automatically (`{url}/auth/v1/.well-known/jwks.json`), override with `ANIMELIVE_SUPABASE_JWKS_URL` only if needed;
 - `tmdb.read_access_token/api_base/image_base/anibridge_api`, `TMDB_READ_ACCESS_TOKEN` (v4) for episode fallback;
-- `scraping.animex_base/flixcloud_base/anizip_base`, override via `ANIRAKU_*` env vars;
+- `scraping.animex_base/flixcloud_base/anizip_base`, override via `ANIMELIVE_*` env vars;
 - `logging.level/format`, `update.channel/url`.
 
 The default local address is `127.0.0.1:43211` with bounded `Read/Write/Idle` timeouts and `SIGINT`/`SIGTERM` shutdown.
@@ -119,11 +119,11 @@ See `.env.example` for a template (placeholders, no real keys).
 
 ### Deployment notes
 
-- **Trusted proxies & rate limiting**: `ANIRAKU_TRUSTED_PROXY_CIDRS` (comma-separated CIDRs) declares reverse proxies whose `X-Forwarded-For` entries may be trusted; the rightmost untrusted entry becomes the client IP used for rate limiting and logging. With **no** CIDRs configured, `X-Forwarded-For` is ignored entirely and the socket peer is used. Behind Render (default `render.yaml`) that means all visitors share one rate-limit bucket keyed on the proxy IP, safe against spoofing, but coarse. Render publishes no stable proxy CIDRs, so the safe default is left in place; set the variable only when terminating TLS somewhere with *known* CIDRs (e.g. Cloudflare). Never trust client-supplied XFF entries directly, spoofed values mint fresh rate-limit buckets.
+- **Trusted proxies & rate limiting**: `ANIMELIVE_TRUSTED_PROXY_CIDRS` (comma-separated CIDRs) declares reverse proxies whose `X-Forwarded-For` entries may be trusted; the rightmost untrusted entry becomes the client IP used for rate limiting and logging. With **no** CIDRs configured, `X-Forwarded-For` is ignored entirely and the socket peer is used. Behind Render (default `render.yaml`) that means all visitors share one rate-limit bucket keyed on the proxy IP, safe against spoofing, but coarse. Render publishes no stable proxy CIDRs, so the safe default is left in place; set the variable only when terminating TLS somewhere with *known* CIDRs (e.g. Cloudflare). Never trust client-supplied XFF entries directly, spoofed values mint fresh rate-limit buckets.
 
 ## Embedded API interface
 
-Production container builds embed the Aniraku API interface at the service root. API routes under `/api/` remain served by the Go router.
+Production container builds embed the AnimeLive API interface at the service root. API routes under `/api/` remain served by the Go router.
 
 ## Run locally
 

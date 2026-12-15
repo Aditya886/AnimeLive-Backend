@@ -80,7 +80,7 @@ func newAnilistClient(h *Handlers) *anilistClient {
 	endpoint := core.AnilistGraphQLEndpoint()
 	client := h.h2Client
 	if strings.HasPrefix(endpoint, "http:") {
-		// The collocated mirror override (ANIRAKU_GRAPHQL_URL) is plain
+		// The collocated mirror override (ANIMELIVE_GRAPHQL_URL) is plain
 		// HTTP/1.1, node serves no cleartext h2, so the h2-only client
 		// would refuse it ("unencrypted HTTP/2 not enabled") and open
 		// the circuit for everything after. Plaintext endpoints ride
@@ -329,7 +329,7 @@ func (c *anilistClient) do(ctx context.Context, query string, variables map[stri
 
 	body, _ := json.Marshal(map[string]any{"query": query, "variables": variables})
 
-	// The self-hosted bridge (graphql.aniraku.tech) answers from its local
+	// The GraphQL endpoint (configured via ANIMELIVE_GRAPHQL_URL) answers from its local
 	// mirror DB - pacing the client to official-AniList's 30/min only
 	// queued requests into AniList's 60s retry windows (6-10s episode
 	// stalls). Official-endpoint callers keep the bucket.

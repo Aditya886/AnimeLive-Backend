@@ -7,7 +7,7 @@ import (
 
 func TestLoadDefaults(t *testing.T) {
 	// Isolate from any developer .env or ambient env.
-	t.Setenv("ANIRAKU_SUPABASE_URL", "")
+	t.Setenv("ANIMELIVE_SUPABASE_URL", "")
 	t.Setenv("PORT", "")
 
 	cfg, err := Load("")
@@ -33,7 +33,7 @@ func TestLoadDefaults(t *testing.T) {
 
 func TestLoadPortEnvBindsPublicly(t *testing.T) {
 	t.Setenv("PORT", "8080")
-	t.Setenv("ANIRAKU_SERVER_HOST", "")
+	t.Setenv("ANIMELIVE_SERVER_HOST", "")
 
 	cfg, err := Load("")
 	if err != nil {
@@ -51,14 +51,14 @@ func TestLoadPortEnvBindsPublicly(t *testing.T) {
 
 func TestLoadServerHostOverride(t *testing.T) {
 	t.Setenv("PORT", "9000")
-	t.Setenv("ANIRAKU_SERVER_HOST", "10.1.2.3")
+	t.Setenv("ANIMELIVE_SERVER_HOST", "10.1.2.3")
 
 	cfg, err := Load("")
 	if err != nil {
 		t.Fatalf("Load: %v", err)
 	}
 	if cfg.Server.Host != "10.1.2.3" {
-		t.Errorf("host = %q, want explicit ANIRAKU_SERVER_HOST to win over PORT", cfg.Server.Host)
+		t.Errorf("host = %q, want explicit ANIMELIVE_SERVER_HOST to win over PORT", cfg.Server.Host)
 	}
 	if cfg.Server.Port != 9000 {
 		t.Errorf("port = %d, want 9000", cfg.Server.Port)
@@ -66,7 +66,7 @@ func TestLoadServerHostOverride(t *testing.T) {
 }
 
 func TestLoadDebugFlag(t *testing.T) {
-	t.Setenv("ANIRAKU_SERVER_DEBUG", "true")
+	t.Setenv("ANIMELIVE_SERVER_DEBUG", "true")
 	cfg, err := Load("")
 	if err != nil {
 		t.Fatalf("Load: %v", err)
@@ -86,44 +86,31 @@ func TestAddr(t *testing.T) {
 // TestLoadDotEnvParsing covers the hand-rolled .env loader: KEY=VALUE lines,
 // comments, and blank lines.
 func TestLoadDotEnvParsing(t *testing.T) {
-	f, err := os.CreateTemp("", "aniraku-env-*")
+	f, err := os.CreateTemp("", "animelive-env-*")
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer os.Remove(f.Name())
-	if _, err := f.WriteString("# comment\nANIRAKU_TEST_DOTENV=hello world\n\nBROKEN_LINE_OK\n"); err != nil {
+	if _, err := f.WriteString("# comment\nANIMELIVE_TEST_DOTENV=hello world\n\nBROKEN_LINE_OK\n"); err != nil {
 		t.Fatal(err)
 	}
 	f.Close()
 
-	t.Cleanup(func() { os.Unsetenv("ANIRAKU_TEST_DOTENV") })
+	t.Cleanup(func() { os.Unsetenv("ANIMELIVE_TEST_DOTENV") })
 	loadEnv(f.Name())
 
-	if got := os.Getenv("ANIRAKU_TEST_DOTENV"); got != "hello world" {
+	if got := os.Getenv("ANIMELIVE_TEST_DOTENV"); got != "hello world" {
 		t.Errorf("dotenv value = %q, want %q", got, "hello world")
 	}
 }
 
-func TestLoadEnvPrefixPriorityAndFallback(t *testing.T) {
-	// Legacy ANIRAKU_ works as fallback when ANIMELIVE_ is unset.
-	t.Setenv("ANIMELIVE_SUPABASE_URL", "")
-	t.Setenv("ANIRAKU_SUPABASE_URL", "https://legacy.supabase.co")
-
+func TestLoadEnvPrefix(t *testing.T) {
+	t.Setenv("ANIMELIVE_SUPABASE_URL", "https://animelive.supabase.co")
 	cfg, err := Load("")
 	if err != nil {
 		t.Fatalf("Load: %v", err)
 	}
-	if cfg.Supabase.URL != "https://legacy.supabase.co" {
-		t.Errorf("supabase.url = %q, want legacy fallback", cfg.Supabase.URL)
-	}
-
-	// ANIMELIVE_ takes priority over ANIRAKU_.
-	t.Setenv("ANIMELIVE_SUPABASE_URL", "https://animelive.supabase.co")
-	cfg, err = Load("")
-	if err != nil {
-		t.Fatalf("Load: %v", err)
-	}
 	if cfg.Supabase.URL != "https://animelive.supabase.co" {
-		t.Errorf("supabase.url = %q, want ANIMELIVE_ to take priority", cfg.Supabase.URL)
+		t.Errorf("supabase.url = %q, want ANIMELIVE_SUPABASE_URL", cfg.Supabase.URL)
 	}
 }

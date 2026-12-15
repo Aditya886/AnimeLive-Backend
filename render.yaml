@@ -5,8 +5,7 @@ services:
     dockerfilePath: ./Dockerfile
     healthCheckPath: /api/v1/health
     envVars:
-      - key: PORT
-        value: "43211"
+      # Render injects PORT automatically; server binds 0.0.0.0:$PORT.
       - key: ANIMELIVE_SERVER_HOST
         value: "0.0.0.0"
       - key: ANIMELIVE_SERVER_DEBUG

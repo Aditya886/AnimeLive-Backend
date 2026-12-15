@@ -89,7 +89,7 @@ func TestWantExportStatus(t *testing.T) {
 }
 
 func TestNoEvidencePlanningFix(t *testing.T) {
-	// "watching with zero episodes" = old Aniraku export artifact → re-plan.
+	// "watching with zero episodes" = old AnimeLive export artifact → re-plan.
 	if !noEvidencePlanningFix(listCurrent, 0, listPlanning) {
 		t.Error("watching with 0 episodes should re-plan")
 	}

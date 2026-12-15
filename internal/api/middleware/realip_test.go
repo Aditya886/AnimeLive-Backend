@@ -8,12 +8,12 @@ import (
 )
 
 // TestRealIPIgnoresXFFWithoutTrustedProxies verifies fail-closed behavior:
-// with no ANIRAKU_TRUSTED_PROXY_CIDRS configured, X-Forwarded-For is ignored
+// with no ANIMELIVE_TRUSTED_PROXY_CIDRS configured, X-Forwarded-For is ignored
 // entirely and the socket peer is used, so a client cannot forge its identity
 // or mint a fresh rate-limit bucket.
 func TestRealIPIgnoresXFFWithoutTrustedProxies(t *testing.T) {
-	os.Unsetenv("ANIRAKU_TRUSTED_PROXY_CIDRS")
-	t.Cleanup(func() { os.Unsetenv("ANIRAKU_TRUSTED_PROXY_CIDRS") })
+	os.Unsetenv("ANIMELIVE_TRUSTED_PROXY_CIDRS")
+	t.Cleanup(func() { os.Unsetenv("ANIMELIVE_TRUSTED_PROXY_CIDRS") })
 
 	cases := []struct {
 		name       string
@@ -48,8 +48,8 @@ func TestRealIPIgnoresXFFWithoutTrustedProxies(t *testing.T) {
 }
 
 func TestRealIPSkipsTrustedProxies(t *testing.T) {
-	os.Setenv("ANIRAKU_TRUSTED_PROXY_CIDRS", "100.20.0.0/16,3.210.0.0/16")
-	t.Cleanup(func() { os.Unsetenv("ANIRAKU_TRUSTED_PROXY_CIDRS") })
+	os.Setenv("ANIMELIVE_TRUSTED_PROXY_CIDRS", "100.20.0.0/16,3.210.0.0/16")
+	t.Cleanup(func() { os.Unsetenv("ANIMELIVE_TRUSTED_PROXY_CIDRS") })
 
 	// Rightmost entry is a trusted proxy; the first untrusted entry left of it
 	// is the real client.

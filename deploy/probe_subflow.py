@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Replay the Aniraku-App subtitle flow exactly: wrap each subtitle URL the
+"""Replay the AnimeLive-Frontend subtitle flow exactly: wrap each subtitle URL the
 /servers response returns through /api/v1/proxy with the app's UA + provider
 headers blob, and report status/size so failing hosts/providers are visible."""
 import json
@@ -11,7 +11,7 @@ import urllib.request
 UA = "okhttp/4.12.0"
 GROUPS = json.load(open("/tmp/servers185874.json"))
 
-# when a group has NO headers, the app sends no headers param (anirakuProxyUrl)
+# when a group has NO headers, the app sends no headers param (animeliveProxyUrl)
 def rn():
     ms = 1792520000000 + random.randint(0, 10_000_000)
     suffix = "".join(random.choices(string.ascii_lowercase + string.digits, k=12))
@@ -45,7 +45,7 @@ def main():
         params = {"url": sub["url"], "rn": rn()}
         if headers:
             params["headers"] = json.dumps(headers, separators=(",", ":"))
-        proxied = ("https://api.aniraku.tech/api/v1/proxy?"
+        proxied = ("https://api.animelive.cc/api/v1/proxy?"
                    + urllib.parse.urlencode(params))
         code, size = fetch(proxied)
         print(f"[{idx}] {name}: sub[0] {sub.get('label')} -> {code} {size}B  host={urllib.parse.urlparse(sub['url']).netloc}")

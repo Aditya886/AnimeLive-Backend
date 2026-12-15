@@ -18,17 +18,8 @@ func allowedOrigins() map[string]bool {
 		"http://localhost:5173":  true,
 		// Miruro legacy dev port (kept for compat).
 		"http://127.0.0.1:5173":     true,
-		"https://animelive.cc":       true,
-		"https://www.animelive.cc":   true,
-		"https://aniraku.tech":      true,
-		"https://www.aniraku.tech":  true,
-		"https://test.aniraku.tech": true,
-		// Frontends migrated off vercel: production + test now
-		// live on Cloudflare Pages; runs-on.dev renamed to run-on.dev.
-		"https://aniraku.pages.dev":      true,
-		"https://test-aniraku.pages.dev": true,
-		"https://aniraku.runs-on.dev":    true,
-		"https://aniraku.run-on.dev":     true,
+		"https://animelive.cc":     true,
+		"https://www.animelive.cc": true,
 	}
 
 	// Comma-separated extra origins for production
@@ -44,7 +35,7 @@ func allowedOrigins() map[string]bool {
 }
 
 // IsAllowedOrigin reports whether an Origin header value is on the CORS
-// allowlist (including ANIRAKU_CORS_ORIGINS extensions). Handlers that must
+// allowlist (including ANIMELIVE_CORS_ORIGINS extensions). Handlers that must
 // answer CORS outside the middleware chain use this so they cannot drift
 // from the site-wide policy.
 func IsAllowedOrigin(origin string) bool {
@@ -62,7 +53,7 @@ func CORS(next http.Handler) http.Handler {
 			w.Header().Set("Access-Control-Allow-Credentials", "true")
 		}
 		// ponytail: removed wildcard *.vercel.app and arbitrary origin reflection.
-		// Use ANIRAKU_CORS_ORIGINS env var for additional allowed origins.
+		// Use ANIMELIVE_CORS_ORIGINS env var for additional allowed origins.
 
 		w.Header().Set("Access-Control-Allow-Methods", "GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS")
 		w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization, Range")

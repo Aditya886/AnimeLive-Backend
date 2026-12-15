@@ -53,7 +53,7 @@ func statusOf(resp *http.Response) int {
 }
 
 func TestMegaplayWorkerBaseFromEnv(t *testing.T) {
-	t.Setenv("ANIRAKU_MEGAPLAY_WORKER", "https://w.example/proxy")
+	t.Setenv("ANIMELIVE_MEGAPLAY_WORKER", "https://w.example/proxy")
 	if got := megaplayWorkerBaseFromEnv(); got != "https://w.example/proxy" {
 		t.Fatalf("env override = %q", got)
 	}

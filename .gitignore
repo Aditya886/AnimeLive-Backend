@@ -42,7 +42,7 @@ coverage/
 .venv/
 *.tmp
 /animelive-server
-/aniraku-server
+/animelive-server
 vipertls/
 .env
 
@@ -50,6 +50,22 @@ vipertls/
 .env.*
 !.env.example
 
-# Nginx server configs: live on the VPS, backed up in ~/aniraku-ops-backup. Never in git.
+# Nginx server configs: live on the VPS, backed up in ~/animelive-ops-backup. Never in git.
 deploy/nginx/
 data/dynamic_cdn.json
+# Environment files and secrets
+.env
+.env.*
+**/.env
+**/.env.*
+
+# Explicitly permit sanitized examples
+!.env.example
+!**/.env.example
+
+# Local environment variants
+.env.local
+.env.development
+.env.production
+.env.test
+.env.*.local

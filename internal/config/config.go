@@ -31,7 +31,7 @@ func loadEnv(path string) error {
 			k = strings.TrimSpace(k)
 			// Standard dotenv semantics: variables already present in the
 			// process environment win over the file, so setting
-			// ANIRAKU_SERVER_DEBUG=true in the shell is not silently reverted
+			// ANIMELIVE_SERVER_DEBUG=true in the shell is not silently reverted
 			// by a stale value in .env.
 			if _, exists := os.LookupEnv(k); exists {
 				continue
@@ -60,7 +60,7 @@ type SyncConfig struct {
 	AniListClientID     string `mapstructure:"anilist_client_id"`
 	AniListClientSecret string `mapstructure:"anilist_client_secret"`
 	// RedirectURL is the registered OAuth redirect URI, the frontend's
-	// /sync/callback route (e.g. https://aniraku.app/sync/callback).
+	// /sync/callback route (e.g. https://animelive.cc/sync/callback).
 	RedirectURL string `mapstructure:"oauth_redirect_url"`
 	// StateSecret signs OAuth state so callbacks can be validated
 	// statelessly. Generate a random long string and keep it secret.
@@ -76,7 +76,7 @@ type ServerConfig struct {
 	UIDist string `mapstructure:"ui_dist"`
 	Debug  bool   `mapstructure:"debug"`
 	// EnablePprof mounts the standard pprof handlers under /debug/pprof,
-	// behind auth + RequireAdmin. Opt-in via ANIRAKU_ENABLE_PPROF=true.
+	// behind auth + RequireAdmin. Opt-in via ANIMELIVE_ENABLE_PPROF=true.
 	EnablePprof bool `mapstructure:"enable_pprof"`
 }
 
@@ -103,7 +103,7 @@ type SupabaseConfig struct {
 	// a specific admin use for it.
 	ServiceKey string `mapstructure:"service_key"`
 	// GraphQL endpoint for AniList metadata. Defaults to the public mirror;
-	// set ANIRAKU_GRAPHQL_URL to use your own hosted instance.
+	// set ANIMELIVE_GRAPHQL_URL to use your own hosted instance.
 	GraphQLURL string `mapstructure:"graphql_url"`
 	JWTAud     string `mapstructure:"jwt_aud"`
 	JWKSURL    string `mapstructure:"jwks_url"`
@@ -137,7 +137,7 @@ func Load(configPath string) (*Config, error) {
 	v.SetDefault("logging.level", "info")
 	v.SetDefault("logging.format", "json")
 	v.SetDefault("update.channel", "stable")
-	v.SetDefault("update.url", "https://api.aniraku.app/update")
+	v.SetDefault("update.url", "")
 	v.SetDefault("tmdb.api_base", "https://api.themoviedb.org/3")
 	v.SetDefault("tmdb.image_base", "https://image.tmdb.org/t/p/w780")
 	v.SetDefault("tmdb.anibridge_api", "https://mappings.anibridge.eliasbenb.dev/api/v3/mappings")
@@ -146,7 +146,7 @@ func Load(configPath string) (*Config, error) {
 	v.SetDefault("scraping.flixcloud_base", "https://flixcloud.cc")
 	v.SetDefault("scraping.anizip_base", "https://api.ani.zip")
 
-	// Env overrides (ANIMELIVE_ prefix; legacy ANIRAKU_ supported via fallback below)
+	// Env overrides (ANIMELIVE_ prefix)
 	v.SetEnvPrefix("ANIMELIVE")
 	v.AutomaticEnv()
 
@@ -157,7 +157,7 @@ func Load(configPath string) (*Config, error) {
 		}
 	}
 
-	// Override from env vars (ANIMELIVE_* takes priority over legacy ANIRAKU_*)
+	// Override from env vars (ANIMELIVE_*)
 	if url := core.Env("SUPABASE_URL"); url != "" {
 		v.Set("supabase.url", url)
 	}
@@ -215,7 +215,7 @@ func Load(configPath string) (*Config, error) {
 	if val := core.Env("GRAPHQL_URL"); val != "" {
 		v.Set("supabase.graphql_url", val)
 	}
-	if val := core.EnvOr("ANIMELIVE_TMDB_READ_ACCESS_TOKEN", "TMDB_READ_ACCESS_TOKEN", "ANIRAKU_TMDB_READ_ACCESS_TOKEN"); val != "" {
+	if val := core.EnvOr("ANIMELIVE_TMDB_READ_ACCESS_TOKEN", "TMDB_READ_ACCESS_TOKEN"); val != "" {
 		v.Set("tmdb.read_access_token", val)
 	}
 	if val := core.Env("TMDB_API_BASE"); val != "" {

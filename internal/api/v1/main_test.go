@@ -11,9 +11,9 @@ import (
 // relative to the service working directory, and without this redirect any
 // test that vouches a host writes its snapshot into the package directory.
 func TestMain(m *testing.M) {
-	dir, err := os.MkdirTemp("", "aniraku-allowlist-test")
+	dir, err := os.MkdirTemp("", "animelive-allowlist-test")
 	if err == nil {
-		os.Setenv("ANIRAKU_DYNAMIC_CDN_FILE", filepath.Join(dir, "dynamic_cdn.json"))
+		os.Setenv("ANIMELIVE_DYNAMIC_CDN_FILE", filepath.Join(dir, "dynamic_cdn.json"))
 		defer os.RemoveAll(dir)
 	}
 	os.Exit(m.Run())

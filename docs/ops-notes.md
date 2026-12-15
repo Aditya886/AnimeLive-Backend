@@ -34,7 +34,7 @@ inside source comments.
   Subtitle chain re-verified through the exact browser flow (Range head
   fetch -> [Script Info] detect -> Artplayer ass type).
 - 2026-11-17 flixcloud (final piece): the direct-browser flow
-  (VITE_PLAYBACK_HOST_B64 -> api.aniraku.tech) served the RAW wrapped
+  (VITE_PLAYBACK_HOST_B64 -> api.animelive.cc) served the RAW wrapped
   bodies for all three masters — logUnwrappedFlixcloud caught the decode
   failing while the bytes decoded fine via curl minutes later: Cloudflare
   edge nodes hold MIXED key-generations of the encrypted playlists, and a
@@ -45,9 +45,9 @@ inside source comments.
   URL), retries the decode, and drops undecodable VOD-cache entries so
   they never serve again. Verified live: 24/24 rounds across all three
   servers, master/variant/key/segment/subtitle green through
-  api.aniraku.tech with browser Origin. The zone's "API Accessing" WAF
+  api.animelive.cc with browser Origin. The zone's "API Accessing" WAF
   rule was ALSO blocking the function's backend subrequests (empty UA);
-  serveKViaBackend now sends Aniraku-PagesFunction/1.0 and the rule needs
+  serveKViaBackend now sends AnimeLive-PagesFunction/1.0 and the rule needs
   Origin/UA exemptions for the site's own playback (user-side dashboard
   change, expression provided).
 - 2026-11-16 flixcloud (app path): the box-side chain was green but the
@@ -61,7 +61,7 @@ inside source comments.
   the loop): shielded /servers with zero upstream-host leaks, master ->
   variant -> key(16B) -> segment(1.3MB) -> styled .ass subtitle, all
   same-origin tokens. ALSO found: the Pages function's token env name
-  (BACKEND_INTERNAL_TOKEN) and the gate's (ANIRAKU_INTERNAL_TOKEN) held
+  (BACKEND_INTERNAL_TOKEN) and the gate's (ANIMELIVE_INTERNAL_TOKEN) held
   different values in production — the gate now accepts either, so the
   token check is actually live instead of riding the UA exemption.
   /servers consistency re-verified after all changes: 3 identical runs,
@@ -169,7 +169,7 @@ inside source comments.
 - 2026-10-14 proxy egress shaping was a temporary order (was to expire
   2026-10-17); before touching it, re-measure the origin's egress first.
 - 2026-10-16/17 proxy memory guard + fill limiter landed after the OOM
-  wedges (kernel killed aniraku-server 3x on Oct 15-16).
+  wedges (kernel killed animelive-server 3x on Oct 15-16).
 - 2026-10-17 the frontends' vercel routes went stale; cors.go sources
   were migrated to the main production origin.
 - 2026-09-27 tmdb deadlock: episode enrichment blocked the catalog
@@ -208,7 +208,7 @@ inside source comments.
   outlive edge-cached playlists. Persistence default fixed from
   /app/data/dynamic_cdn.json (never existed on the VPS — learning was
   silently volatile across restarts) to data/dynamic_cdn.json relative to
-  the service working directory; ANIRAKU_DYNAMIC_CDN_FILE still overrides.
+  the service working directory; ANIMELIVE_DYNAMIC_CDN_FILE still overrides.
   Tests: TestMintProxyLinkLearnsHost, TestResolveProxyLinkLearnsHost,
   TestLegacyHandoutLearnsSubtitleHosts. Root incident: flixcloud subtitle
   rotation to fetchN.subtites4you.com 403'd ("proxy target not allowed")

@@ -66,7 +66,7 @@ jobs:
 
   # Builds the production linux/amd64 binary on GitHub's machines instead
   # of the 836MB origin box: on-box `docker compose build` was the memory
-  # spike behind the OOM wedges (kernel killed aniraku-server 3x on
+  # spike behind the OOM wedges (kernel killed animelive-server 3x on
   # Oct 15-16). The box now downloads this release asset and runs it under
   # a bare systemd unit — no Docker, no build step on the box, ever.
   # Rolling release: bin-latest is deleted and re-published every green

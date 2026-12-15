@@ -31,7 +31,7 @@ import (
 //	                                 (403 without the jar, 200 with it)
 //
 // variants[0] = sub, variants[1] = dub; each carries three labeled sources
-// (the site labels them Orange / Pear / Banana, mapped here to Aniraku's
+// (the site labels them Orange / Pear / Banana, mapped here to AnimeLive's
 // fruit theme, Mikan/Nashi/Bana, keeping each <provider-family> name theme:
 // eggs for AnimeGG, sea words for AniWaves, pets for AnimeX, sky words for
 // Zenbu). Pear and Banana point at the same tokenized edge path and stay
@@ -51,7 +51,7 @@ const (
 	anvCookieName = "shiro_watch"
 )
 
-// anvServerNames names the source slots in order (Aniraku-style fruit
+// anvServerNames names the source slots in order (AnimeLive-style fruit
 // theme: mikan = mandarin orange, nashi = Japanese pear, bana = banana,
 // the site's own Orange/Pear/Banana slots).
 var anvServerNames = [...]string{"Mikan", "Nashi", "Bana"}
@@ -347,7 +347,7 @@ func (p *AnvProvider) FindEpisodeSource(ctx context.Context, anilistID string, e
 			Subtitles:    subs,
 			Verification: "proxy",
 		})
-		// Slot-positional Aniraku names (Mikan/Nashi/Bana = the site's
+		// Slot-positional AnimeLive names (Mikan/Nashi/Bana = the site's
 		// Orange/Pear/Banana): a dropped source keeps its own name.
 		names = append(names, anvServerNames[i%len(anvServerNames)])
 	}

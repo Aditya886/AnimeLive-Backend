@@ -25,7 +25,7 @@ import (
 // the process because the fakes live on loopback httptest servers.
 func testEnv(t *testing.T) (*httptest.Server, *rsa.PrivateKey, string) {
 	t.Helper()
-	t.Setenv("ANIRAKU_ALLOW_PRIVATE_EGRESS", "1")
+	t.Setenv("ANIMELIVE_ALLOW_PRIVATE_EGRESS", "1")
 
 	key, err := rsa.GenerateKey(rand.Reader, 2048)
 	if err != nil {
@@ -187,13 +187,13 @@ func TestRouterCORSEchoesAllowedOrigin(t *testing.T) {
 	srv, _, _ := testEnv(t)
 
 	req, _ := http.NewRequest(http.MethodGet, srv.URL+"/api/v1/health", nil)
-	req.Header.Set("Origin", "https://www.aniraku.tech")
+	req.Header.Set("Origin", "https://www.animelive.cc")
 	resp, err := srv.Client().Do(req)
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer resp.Body.Close()
-	if got := resp.Header.Get("Access-Control-Allow-Origin"); got != "https://www.aniraku.tech" {
+	if got := resp.Header.Get("Access-Control-Allow-Origin"); got != "https://www.animelive.cc" {
 		t.Errorf("ACAO = %q, want echoed origin", got)
 	}
 }

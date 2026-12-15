@@ -85,7 +85,7 @@ func newNinFixture(t *testing.T) *ninFixture {
 
 func newNinTestProvider(t *testing.T, f *ninFixture) *NiNProvider {
 	t.Helper()
-	t.Setenv("ANIRAKU_SUPAPLAY_BASE", f.server.URL)
+	t.Setenv("ANIMELIVE_SUPAPLAY_BASE", f.server.URL)
 	p := NewNiNProvider(zerolog.Nop())
 	// Plain client: the netguard transport SSRF-blocks the 127.0.0.1
 	// fixture server (same override pattern as the other provider tests).

@@ -1,4 +1,4 @@
-# Aniraku Backend: Architecture
+# AnimeLive Backend: Architecture
 
 A single static Go 1.26 binary (Chi v5, Zerolog) serving catalog metadata,
 multi-provider playback resolution, a hardened media proxy, and Supabase-backed
@@ -33,11 +33,11 @@ Chi router ── RealIP → CleanPath → RequestID → Recover → Logging →
 ## Request flow
 
 1. **Edge middleware**: `RealIP` derives the client IP from the socket peer or
-   the rightmost untrusted `X-Forwarded-For` entry (`ANIRAKU_TRUSTED_PROXY_CIDRS`).
+   the rightmost untrusted `X-Forwarded-For` entry (`ANIMELIVE_TRUSTED_PROXY_CIDRS`).
    With no trusted CIDRs, XFF is ignored entirely (spoofing cannot mint fresh
    rate-limit buckets).
 2. **Rate limiting**: global bucket (default 30 req/s, burst 60) plus a tighter
-   proxy bucket (10 req/s, burst 20). Both tunable via `ANIRAKU_RATE_*` env.
+   proxy bucket (10 req/s, burst 20). Both tunable via `ANIMELIVE_RATE_*` env.
 3. **Compression**: gzip on JSON API groups only. The media proxy is never
    compressed: HLS keys/segments must arrive byte-exact.
 4. **Auth**: Supabase JWKS verification (RS256/ES256, audience + issuer +
@@ -109,12 +109,12 @@ bypasses the server-list stability layer. Full rule list:
   level/format from `logging.level`/`logging.format`.
 - `GET /api/v1/metrics` (admin only): request counters, AniList cache/circuit
   state, dynamic CDN count, goroutines/heap.
-- Optional pprof at `/debug/pprof` (admin only) behind `ANIRAKU_ENABLE_PPROF=true`.
+- Optional pprof at `/debug/pprof` (admin only) behind `ANIMELIVE_ENABLE_PPROF=true`.
 
 ## Deployment
 
 - Multi-stage Docker (`golang:1.26-alpine` → `debian:bookworm-slim`, non-root), health
   check at `/api/v1/health` (see `render.yaml`).
-- Behind Render without `ANIRAKU_TRUSTED_PROXY_CIDRS`, all visitors share one
+- Behind Render without `ANIMELIVE_TRUSTED_PROXY_CIDRS`, all visitors share one
   rate-limit bucket keyed on the proxy IP: safe but coarse (see README).
 - API contract: [`docs/openapi.yaml`](./openapi.yaml).

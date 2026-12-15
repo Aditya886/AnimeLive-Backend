@@ -1,9 +1,9 @@
 openapi: 3.1.0
 info:
-  title: Aniraku Backend API
+  title: AnimeLive Backend API
   version: "1.0"
   description: |
-    Go service layer for the Aniraku web and Android clients: catalog metadata
+    Go service layer for the AnimeLive web and Android clients: catalog metadata
     (AniList/AniZip/TMDB), multi-provider playback resolution, a media proxy
     with SSRF/allowlist gating, Supabase-backed account features, and MAL /
     AniList sync.
@@ -15,7 +15,7 @@ info:
     Rate limits: 30 req/s (burst 60) globally per client IP; 10 req/s (burst
     20) on the media proxy. Exceeding a limit returns `429` with `Retry-After`.
 servers:
-  - url: https://api.aniraku.tech
+  - url: https://api.animelive.cc
   - url: http://127.0.0.1:43211
 tags:
   - name: health
@@ -404,7 +404,7 @@ paths:
   /api/v1/import/mal:
     post:
       tags: [account]
-      summary: Import MAL list into Aniraku
+      summary: Import MAL list into AnimeLive
       security:
         - bearerAuth: []
       responses:
@@ -415,7 +415,7 @@ paths:
   /api/v1/import/anilist:
     post:
       tags: [account]
-      summary: Import AniList list into Aniraku
+      summary: Import AniList list into AnimeLive
       security:
         - bearerAuth: []
       responses:
@@ -440,7 +440,7 @@ paths:
   /api/v1/export/mal:
     post:
       tags: [account]
-      summary: Export Aniraku list to MAL
+      summary: Export AnimeLive list to MAL
       security:
         - bearerAuth: []
       responses:
@@ -451,7 +451,7 @@ paths:
   /api/v1/export/anilist:
     post:
       tags: [account]
-      summary: Export Aniraku list to AniList
+      summary: Export AnimeLive list to AniList
       security:
         - bearerAuth: []
       responses:

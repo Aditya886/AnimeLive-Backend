@@ -54,9 +54,9 @@ func TestIsAllowedProxyHost(t *testing.T) {
 }
 
 func TestProxyAllowlistEnvOverride(t *testing.T) {
-	os.Setenv("ANIRAKU_PROXY_CDN_ALLOWLIST", "mycdn.example.net,cdn2.example.net")
+	os.Setenv("ANIMELIVE_PROXY_CDN_ALLOWLIST", "mycdn.example.net,cdn2.example.net")
 	t.Cleanup(func() {
-		os.Unsetenv("ANIRAKU_PROXY_CDN_ALLOWLIST")
+		os.Unsetenv("ANIMELIVE_PROXY_CDN_ALLOWLIST")
 		resetProxyCDNList()
 	})
 	resetProxyCDNList()

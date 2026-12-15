@@ -1,4 +1,4 @@
-# Contributing to Aniraku Backend
+# Contributing to AnimeLive Backend
 
 Contributions should improve reliability, security, maintainability, or compatibility while preserving the service’s clear separation between API routing, authentication, configuration, network safety, and streaming providers.
 
@@ -25,7 +25,7 @@ client; `netguard` blocks fixture IPs) plus the env-guarded live probe:
 
 ```bash
 go test -c ./internal/streaming/ -o /tmp/streaming.test
-ANIRAKU_LIVE_PROBE=1 ANIRAKU_LIVE_PROBE_ID=<anilist> ANIRAKU_LIVE_PROBE_EP=<n> ANIRAKU_LIVE_PROBE_LANG=<sub|dub> /tmp/streaming.test -test.run TestLiveProviderProbe -v
+ANIMELIVE_LIVE_PROBE=1 ANIMELIVE_LIVE_PROBE_ID=<anilist> ANIMELIVE_LIVE_PROBE_EP=<n> ANIMELIVE_LIVE_PROBE_LANG=<sub|dub> /tmp/streaming.test -test.run TestLiveProviderProbe -v
 ```
 
 Root-cause evidence (prod-egress probe output, log lines) comes before

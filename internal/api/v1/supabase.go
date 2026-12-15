@@ -61,6 +61,37 @@ func (h *Handlers) supabaseRequest(ctx context.Context, method, path string, bod
 	return resp, nil
 }
 
+// supabaseAnonRequest issues a PostgREST call against Supabase using the
+// project's anon key. Used for public read endpoints (such as reading comments)
+// where the caller may not be signed in; RLS public-select policies still apply.
+func (h *Handlers) supabaseAnonRequest(ctx context.Context, method, path string, body io.Reader, headers map[string]string) (*http.Response, error) {
+	supabaseURL := h.cfg.Supabase.URL
+	if supabaseURL == "" {
+		return nil, fmt.Errorf("supabase URL not configured")
+	}
+	apiKey := h.cfg.Supabase.AnonKey
+	if apiKey == "" {
+		return nil, fmt.Errorf("supabase anon key not configured")
+	}
+
+	req, err := http.NewRequestWithContext(ctx, method, supabaseURL+path, body)
+	if err != nil {
+		return nil, err
+	}
+	req.Header.Set("apikey", apiKey)
+	req.Header.Set("Authorization", "Bearer "+apiKey)
+	req.Header.Set("Content-Type", "application/json")
+	for k, v := range headers {
+		req.Header.Set(k, v)
+	}
+
+	resp, err := h.httpClient.Do(req)
+	if err != nil {
+		return nil, err
+	}
+	return resp, nil
+}
+
 // supabaseErrorBody best-effort parses PostgREST's {"message":..., "code":...}
 // error envelope so handlers can log and relay a useful message.
 func supabaseErrorBody(resp *http.Response) string {

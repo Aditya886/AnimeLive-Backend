@@ -103,6 +103,8 @@ func NewRouter(cfg *config.Config, log zerolog.Logger) (*chi.Mux, *middleware.Ra
 		r.With(middleware.CacheShort).Get("/api/v1/anime/{id}/logo", h.GetAnimeLogo)
 		r.With(middleware.CacheShort).Get("/api/v1/anime/{id}/similar", h.GetSimilar)
 		r.With(middleware.CacheShort).Get("/api/v1/anime/{id}/relations", h.GetRelations)
+		r.Get("/api/v1/anime/{animeId}/comments", h.GetAnimeComments)
+		r.Get("/api/v1/comments/{commentId}/replies", h.GetCommentReplies)
 		r.Post("/api/v1/stream", h.Stream)
 		r.Get("/api/v1/servers", h.GetServers)
 		r.Get("/api/v1/proxy", h.Proxy)
@@ -119,6 +121,9 @@ func NewRouter(cfg *config.Config, log zerolog.Logger) (*chi.Mux, *middleware.Ra
 		r.Use(authMiddleware)
 
 		r.Post("/api/v1/anime/{id}/progress", h.SaveAnimeProgress)
+		r.Post("/api/v1/anime/{animeId}/comments", h.CreateAnimeComment)
+		r.Patch("/api/v1/comments/{commentId}", h.UpdateAnimeComment)
+		r.Delete("/api/v1/comments/{commentId}", h.DeleteAnimeComment)
 		r.Post("/api/v1/anime/{animeId}/episode/{episode}/rating", h.SaveEpisodeRating)
 		r.Get("/api/v1/anime/{animeId}/ratings", h.GetEpisodeRatings)
 		r.Get("/api/v1/continue-watching", h.GetContinueWatching)

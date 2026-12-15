@@ -132,7 +132,7 @@ func Load(configPath string) (*Config, error) {
 	v.SetDefault("server.ui_dist", "embedded")
 	v.SetDefault("server.debug", false)
 	v.SetDefault("supabase.jwt_aud", "authenticated")
-	v.SetDefault("supabase.graphql_url", "https://graphql.aniraku.tech")
+	v.SetDefault("supabase.graphql_url", "https://graphql.anilist.co")
 
 	v.SetDefault("logging.level", "info")
 	v.SetDefault("logging.format", "json")

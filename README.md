@@ -2,7 +2,7 @@
 
 # AnimeLive Backend
 
-Go service layer for the AnimeLive web client (`https://animlive.cc`), derived from the MIT-licensed [Aniraku-Backend](https://github.com/Aniraku/Aniraku-Backend).
+Go service layer for the AnimeLive web client (`https://animelive.cc`), derived from the MIT-licensed [Aniraku-Backend](https://github.com/Aniraku/Aniraku-Backend).
 
 <a href="https://github.com/Aniraku/Aniraku">Client</a>
 &nbsp; · &nbsp;

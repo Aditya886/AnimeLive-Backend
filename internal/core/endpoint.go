@@ -21,14 +21,12 @@ func EnvOr(keys ...string) string {
 	return ""
 }
 
-// AnilistGraphQLEndpoint returns the AniList bridge every provider resolves
-// against. Default is the public mirror (graphql.aniraku.tech); a VPS that
-// self-hosts the mirror next to the backend overrides it via
-// ANIMELIVE_GRAPHQL_URL (or ANIRAKU_GRAPHQL_URL), turning every internal AniList
-// call into a same-host hop.
+// AnilistGraphQLEndpoint returns the AniList GraphQL endpoint every provider
+// resolves against. Defaults to https://graphql.anilist.co; override via
+// ANIMELIVE_GRAPHQL_URL (or ANIRAKU_GRAPHQL_URL) to use a custom mirror.
 func AnilistGraphQLEndpoint() string {
 	if u := Env("GRAPHQL_URL"); u != "" {
 		return strings.TrimRight(u, "/")
 	}
-	return "https://graphql.aniraku.tech"
+	return "https://graphql.anilist.co"
 }

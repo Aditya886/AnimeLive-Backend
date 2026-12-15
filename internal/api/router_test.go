@@ -263,8 +263,8 @@ func TestRouterCORSAnimeLiveOriginsAndPreflight(t *testing.T) {
 	origins := []string{
 		"http://localhost:3000",
 		"http://127.0.0.1:3000",
-		"https://animlive.cc",
-		"https://www.animlive.cc",
+		"https://animelive.cc",
+		"https://www.animelive.cc",
 	}
 	for _, origin := range origins {
 		req, _ := http.NewRequest(http.MethodOptions, srv.URL+"/api/v1/proxy", nil)
@@ -284,6 +284,33 @@ func TestRouterCORSAnimeLiveOriginsAndPreflight(t *testing.T) {
 		}
 		if got := resp.Header.Get("Access-Control-Allow-Credentials"); got != "true" {
 			t.Errorf("preflight %s ACAC = %q, want true", origin, got)
+		}
+		if got := resp.Header.Get("Access-Control-Allow-Methods"); !strings.Contains(got, "PATCH") {
+			t.Errorf("preflight %s ACAM = %q, want PATCH included", origin, got)
+		}
+	}
+}
+
+func TestRouterCommentsAuthEnforcement(t *testing.T) {
+	srv, _, _ := testEnv(t)
+
+	protected := []struct {
+		method string
+		path   string
+	}{
+		{http.MethodPost, "/api/v1/anime/21/comments"},
+		{http.MethodPatch, "/api/v1/comments/11111111-1111-4111-8111-111111111111"},
+		{http.MethodDelete, "/api/v1/comments/11111111-1111-4111-8111-111111111111"},
+	}
+	for _, tc := range protected {
+		req, _ := http.NewRequest(tc.method, srv.URL+tc.path, nil)
+		resp, err := srv.Client().Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		resp.Body.Close()
+		if resp.StatusCode != http.StatusUnauthorized {
+			t.Errorf("%s %s without token = %d, want 401", tc.method, tc.path, resp.StatusCode)
 		}
 	}
 }

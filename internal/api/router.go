@@ -109,7 +109,11 @@ func NewRouter(cfg *config.Config, log zerolog.Logger) (*chi.Mux, *middleware.Ra
 		r.Get("/api/v1/servers", h.GetServers)
 		r.Get("/api/v1/proxy", h.Proxy)
 		r.Head("/api/v1/proxy", h.Proxy)
-		r.Get("/api/v1/download", h.Download)
+		r.Get("/api/v1/download", func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusGone)
+			_, _ = w.Write([]byte(`{"error":"episode downloads temporarily disabled"}`))
+		})
 		r.Get("/ani/v1/epsrc", h.LegacyEpsrc)
 		r.Post("/api/v1/anilist", h.AniListProxy)
 	})

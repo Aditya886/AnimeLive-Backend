@@ -68,7 +68,9 @@ type anilistClient struct {
 	maxRetries  int
 	baseDelay   time.Duration
 	limiter     *tokenBucket
-	localMirror bool // self-hosted bridge: no client-side pacing or long 429 waits
+	localMirror  bool // self-hosted bridge: no client-side pacing or long 429 waits
+	blockMu      sync.Mutex
+	blockedUntil time.Time
 }
 
 type anilistCacheEntry struct {
@@ -339,6 +341,17 @@ func (c *anilistClient) do(ctx context.Context, query string, variables map[stri
 		}
 	}
 
+	c.blockMu.Lock()
+	blocked := !c.blockedUntil.IsZero() && time.Now().Before(c.blockedUntil)
+	c.blockMu.Unlock()
+	if blocked {
+		if stale, ok := c.staleCache(cacheKey); ok {
+			RecordAnilistCacheStale()
+			return stale, nil
+		}
+		return nil, fmt.Errorf("anilist 403: blocked cooldown active")
+	}
+
 	var lastErr error
 	for attempt := 0; attempt <= c.maxRetries; attempt++ {
 		req, err := http.NewRequestWithContext(ctx, http.MethodPost, c.endpoint, bytes.NewReader(body))
@@ -375,6 +388,23 @@ func (c *anilistClient) do(ctx context.Context, query string, variables map[stri
 
 		respBody, _ := io.ReadAll(resp.Body)
 		resp.Body.Close()
+
+		// Permanent 403 (e.g. "You have been manually blocked."): do NOT retry.
+		if resp.StatusCode == http.StatusForbidden {
+			c.blockMu.Lock()
+			c.blockedUntil = time.Now().Add(15 * time.Minute)
+			c.blockMu.Unlock()
+			if c.h.anilistCircuit != nil {
+				c.h.anilistCircuit.recordFailure()
+			}
+			RecordAnilistUpstream(false)
+			if stale, ok := c.staleCache(cacheKey); ok {
+				c.h.log.Warn().Str("cache_key", cacheKey).Msg("AniList 403 blocked, serving stale cache")
+				RecordAnilistCacheStale()
+				return stale, nil
+			}
+			return nil, fmt.Errorf("anilist 403: %s", string(respBody))
+		}
 
 		if resp.StatusCode == http.StatusTooManyRequests {
 			if attempt < c.maxRetries {
